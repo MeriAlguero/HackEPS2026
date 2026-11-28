@@ -75,14 +75,14 @@
                                 </p>
 
                                 <p class="text-muted mb-2">
-                                    Students: @classroom.Students.Count
+                                    Students: @classroom.StudentClassrooms.Count
                                 </p>
 
                                 <hr />
 
                                 <h6>👨‍🎓 Students</h6>
 
-                                @if (classroom.Students.Count == 0)
+                                @if (classroom.StudentClassrooms.Count == 0)
                                 {
                                     <p class="text-muted mb-0">
                                         No students have joined this classroom yet.
@@ -90,8 +90,10 @@
                                 }
                                 else
                                 {
-                                    @foreach (var student in classroom.Students)
+                                    @foreach (var enrollment in classroom.StudentClassrooms)
                                     {
+                                        var student = enrollment.Student;
+
                                         <div class="d-flex justify-content-between align-items-center border-bottom py-2">
 
                                             <span>

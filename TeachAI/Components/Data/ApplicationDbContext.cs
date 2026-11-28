@@ -22,6 +22,9 @@ namespace TeachAI.Data
             modelBuilder.Entity<Teacher>()
                 .HasIndex(t => t.Email)
                 .IsUnique();
+            modelBuilder.Entity<Student>()
+                .HasIndex(s => s.Email)
+                .IsUnique();
             // Relación profesor-clases
             modelBuilder.Entity<Classroom>()
                 .HasOne(c => c.Teacher)

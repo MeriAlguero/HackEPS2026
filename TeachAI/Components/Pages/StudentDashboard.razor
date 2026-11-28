@@ -1,0 +1,157 @@
+﻿@page "/student-dashboard"
+
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Security.Claims
+@using Microsoft.EntityFrameworkCore
+@using TeachAI.Data
+@using TeachAI.Components.Data.Models
+
+@attribute [Authorize(Roles = "Student")]
+
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject ApplicationDbContext Db
+
+<PageTitle>TechAI - Student Dashboard</PageTitle>
+
+<div class="container mt-5">
+
+    <h1>🎓 Student Dashboard</h1>
+
+    <p class="text-muted">
+        Welcome to your personal learning space!
+    </p>
+
+    @if (Student != null)
+    {
+        <div class="card shadow-sm p-4 mt-4">
+            <h3>Hello, @Student.FirstName!</h3>
+
+            <p>Email: @Student.Email</p>
+
+            <hr />
+
+            <h4>📚 My classrooms</h4>
+            <div class="mt-4">
+                <h5>➕ Join a classroom</h5>
+
+                <div class="input-group">
+                    <input class="form-control"
+                           @bind="ClassroomCode"
+                           placeholder="Enter classroom code" />
+
+                    <button class="btn btn-success"
+                            @onclick="JoinClassroom">
+                        Join
+                    </button>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Message))
+                {
+                    <div class="alert alert-info mt-3">
+                        @Message
+                    </div>
+                }
+            </div>
+
+            @if (Student.Classrooms.Count == 0)
+            {
+                <p class="text-muted">
+                    You haven't joined any classrooms yet.
+                </p>
+            }
+            else
+            {
+                @foreach (var enrollment in Student.Classrooms)
+                {
+                    <div class="border rounded p-3 mb-2">
+                        <strong>@enrollment.Classroom.Name</strong>
+                    </div>
+                }
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private Student? Student;
+    private string ClassroomCode = "";
+    private string Message = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState =
+            await AuthenticationStateProvider.GetAuthenticationStateAsync();
+
+        var user = authState.User;
+
+        var studentIdValue =
+            user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (int.TryParse(studentIdValue, out int studentId))
+        {
+            Student = await Db.Students
+                .Include(s => s.Classrooms)
+                    .ThenInclude(sc => sc.Classroom)
+                .FirstOrDefaultAsync(s => s.Id == studentId);
+        }
+    }
+    
+    private async Task JoinClassroom()
+    {
+        Message = "";
+
+        if (Student == null)
+        {
+            Message = "Could not identify your student account.";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(ClassroomCode))
+        {
+            Message = "Please enter a classroom code.";
+            return;
+        }
+
+        string normalizedCode = ClassroomCode.Trim().ToUpperInvariant();
+
+        var classroom = await Db.Classrooms
+            .FirstOrDefaultAsync(c => c.Code == normalizedCode);
+
+        if (classroom == null)
+        {
+            Message = "Classroom code not found.";
+            return;
+        }
+
+        bool alreadyJoined = await Db.StudentClassrooms
+            .AnyAsync(sc =>
+                sc.StudentId == Student.Id &&
+                sc.ClassroomId == classroom.Id);
+
+        if (alreadyJoined)
+        {
+            Message = "You have already joined this classroom.";
+            return;
+        }
+
+        var enrollment = new StudentClassroom
+        {
+            StudentId = Student.Id,
+            ClassroomId = classroom.Id,
+            JoinedAt = DateTime.UtcNow
+        };
+
+        Db.StudentClassrooms.Add(enrollment);
+        await Db.SaveChangesAsync();
+
+        ClassroomCode = "";
+
+        Student = await Db.Students
+            .Include(s => s.Classrooms)
+                .ThenInclude(sc => sc.Classroom)
+            .FirstOrDefaultAsync(s => s.Id == Student.Id);
+
+        Message = $"Successfully joined {classroom.Name}!";
+    }
+}

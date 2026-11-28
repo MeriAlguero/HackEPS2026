@@ -3,16 +3,32 @@
   "WorkspaceRootPath": "D:\\TeachAI\\HackEPS2026\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{F521844C-3583-6869-2A3F-070B54DE32C5}|TeachAI\\TeachAI.csproj|d:\\teachai\\hackeps2026\\teachai\\components\\pages\\studentdashboard.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{F521844C-3583-6869-2A3F-070B54DE32C5}|TeachAI\\TeachAI.csproj|solutionrelative:teachai\\components\\pages\\studentdashboard.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F521844C-3583-6869-2A3F-070B54DE32C5}|TeachAI\\TeachAI.csproj|d:\\teachai\\hackeps2026\\teachai\\components\\pages\\credentials\\student.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{F521844C-3583-6869-2A3F-070B54DE32C5}|TeachAI\\TeachAI.csproj|solutionrelative:teachai\\components\\pages\\credentials\\student.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F521844C-3583-6869-2A3F-070B54DE32C5}|TeachAI\\TeachAI.csproj|d:\\teachai\\hackeps2026\\teachai\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F521844C-3583-6869-2A3F-070B54DE32C5}|TeachAI\\TeachAI.csproj|solutionrelative:teachai\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F521844C-3583-6869-2A3F-070B54DE32C5}|TeachAI\\TeachAI.csproj|d:\\teachai\\hackeps2026\\teachai\\migrations\\20261128212353_adduniquestudentemail.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F521844C-3583-6869-2A3F-070B54DE32C5}|TeachAI\\TeachAI.csproj|solutionrelative:teachai\\migrations\\20261128212353_adduniquestudentemail.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{F521844C-3583-6869-2A3F-070B54DE32C5}|TeachAI\\TeachAI.csproj|d:\\teachai\\hackeps2026\\teachai\\components\\data\\applicationdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{F521844C-3583-6869-2A3F-070B54DE32C5}|TeachAI\\TeachAI.csproj|solutionrelative:teachai\\components\\data\\applicationdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{F521844C-3583-6869-2A3F-070B54DE32C5}|TeachAI\\TeachAI.csproj|d:\\teachai\\hackeps2026\\teachai\\components\\data\\models\\classroom.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{F521844C-3583-6869-2A3F-070B54DE32C5}|TeachAI\\TeachAI.csproj|solutionrelative:teachai\\components\\data\\models\\classroom.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{F521844C-3583-6869-2A3F-070B54DE32C5}|TeachAI\\TeachAI.csproj|d:\\teachai\\hackeps2026\\teachai\\components\\data\\models\\student.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{F521844C-3583-6869-2A3F-070B54DE32C5}|TeachAI\\TeachAI.csproj|solutionrelative:teachai\\components\\data\\models\\student.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F521844C-3583-6869-2A3F-070B54DE32C5}|TeachAI\\TeachAI.csproj|d:\\teachai\\hackeps2026\\teachai\\migrations\\20261128211517_addstudentclassrooms.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F521844C-3583-6869-2A3F-070B54DE32C5}|TeachAI\\TeachAI.csproj|solutionrelative:teachai\\migrations\\20261128211517_addstudentclassrooms.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{F521844C-3583-6869-2A3F-070B54DE32C5}|TeachAI\\TeachAI.csproj|d:\\teachai\\hackeps2026\\teachai\\components\\pages\\teacherdashboard.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
@@ -23,6 +39,10 @@
       "RelativeMoniker": "D:0:0:{F521844C-3583-6869-2A3F-070B54DE32C5}|TeachAI\\TeachAI.csproj|solutionrelative:teachai\\components\\data\\models\\studentclassroom.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
+      "AbsoluteMoniker": "D:0:0:{F521844C-3583-6869-2A3F-070B54DE32C5}|TeachAI\\TeachAI.csproj|d:\\teachai\\hackeps2026\\teachai\\components\\data\\models\\classroom.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F521844C-3583-6869-2A3F-070B54DE32C5}|TeachAI\\TeachAI.csproj|solutionrelative:teachai\\components\\data\\models\\classroom.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{F521844C-3583-6869-2A3F-070B54DE32C5}|TeachAI\\TeachAI.csproj|d:\\teachai\\hackeps2026\\teachai\\components\\pages\\learningactivities\\pythonactivity.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
       "RelativeMoniker": "D:0:0:{F521844C-3583-6869-2A3F-070B54DE32C5}|TeachAI\\TeachAI.csproj|solutionrelative:teachai\\components\\pages\\learningactivities\\pythonactivity.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     },
@@ -31,16 +51,8 @@
       "RelativeMoniker": "D:0:0:{F521844C-3583-6869-2A3F-070B54DE32C5}|TeachAI\\TeachAI.csproj|solutionrelative:teachai\\components\\data\\models\\studentsprogress.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{F521844C-3583-6869-2A3F-070B54DE32C5}|TeachAI\\TeachAI.csproj|d:\\teachai\\hackeps2026\\teachai\\components\\pages\\credentials\\student.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{F521844C-3583-6869-2A3F-070B54DE32C5}|TeachAI\\TeachAI.csproj|solutionrelative:teachai\\components\\pages\\credentials\\student.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{F521844C-3583-6869-2A3F-070B54DE32C5}|TeachAI\\TeachAI.csproj|d:\\teachai\\hackeps2026\\teachai\\components\\pages\\credentials\\teacher.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
       "RelativeMoniker": "D:0:0:{F521844C-3583-6869-2A3F-070B54DE32C5}|TeachAI\\TeachAI.csproj|solutionrelative:teachai\\components\\pages\\credentials\\teacher.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{F521844C-3583-6869-2A3F-070B54DE32C5}|TeachAI\\TeachAI.csproj|d:\\teachai\\hackeps2026\\teachai\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{F521844C-3583-6869-2A3F-070B54DE32C5}|TeachAI\\TeachAI.csproj|solutionrelative:teachai\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{F521844C-3583-6869-2A3F-070B54DE32C5}|TeachAI\\TeachAI.csproj|d:\\teachai\\hackeps2026\\teachai\\components\\data\\models\\teacher.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -66,17 +78,59 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 11,
+          "SelectedChildIndex": 0,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 0,
+              "Title": "StudentDashboard.razor",
+              "DocumentMoniker": "D:\\TeachAI\\HackEPS2026\\TeachAI\\Components\\Pages\\StudentDashboard.razor",
+              "RelativeDocumentMoniker": "TeachAI\\Components\\Pages\\StudentDashboard.razor",
+              "ToolTip": "D:\\TeachAI\\HackEPS2026\\TeachAI\\Components\\Pages\\StudentDashboard.razor",
+              "RelativeToolTip": "TeachAI\\Components\\Pages\\StudentDashboard.razor",
+              "ViewState": "AgIAAJMAAAAAAAAAAAAAAJwAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-11-28T21:32:05.68Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "20261128212353_AddUniqueStudentEmail.cs",
+              "DocumentMoniker": "D:\\TeachAI\\HackEPS2026\\TeachAI\\Migrations\\20261128212353_AddUniqueStudentEmail.cs",
+              "RelativeDocumentMoniker": "TeachAI\\Migrations\\20261128212353_AddUniqueStudentEmail.cs",
+              "ToolTip": "D:\\TeachAI\\HackEPS2026\\TeachAI\\Migrations\\20261128212353_AddUniqueStudentEmail.cs",
+              "RelativeToolTip": "TeachAI\\Migrations\\20261128212353_AddUniqueStudentEmail.cs",
+              "ViewState": "AgIAAA8AAAAAAAAAAAAowBwAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-28T21:23:53.555Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "20261128211517_AddStudentClassrooms.cs",
+              "DocumentMoniker": "D:\\TeachAI\\HackEPS2026\\TeachAI\\Migrations\\20261128211517_AddStudentClassrooms.cs",
+              "RelativeDocumentMoniker": "TeachAI\\Migrations\\20261128211517_AddStudentClassrooms.cs",
+              "ToolTip": "D:\\TeachAI\\HackEPS2026\\TeachAI\\Migrations\\20261128211517_AddStudentClassrooms.cs",
+              "RelativeToolTip": "TeachAI\\Migrations\\20261128211517_AddStudentClassrooms.cs",
+              "ViewState": "AgIAAEwAAAAAAAAAAAAiwFkAAAAtAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-28T21:15:18.19Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
               "Title": "StudentClassroom.cs",
               "DocumentMoniker": "D:\\TeachAI\\HackEPS2026\\TeachAI\\Components\\Data\\Models\\StudentClassroom.cs",
               "RelativeDocumentMoniker": "TeachAI\\Components\\Data\\Models\\StudentClassroom.cs",
               "ToolTip": "D:\\TeachAI\\HackEPS2026\\TeachAI\\Components\\Data\\Models\\StudentClassroom.cs",
               "RelativeToolTip": "TeachAI\\Components\\Data\\Models\\StudentClassroom.cs",
-              "ViewState": "AgIAAAIAAAAAAAAAAAA1wA4AAAABAAAAAAAAAA==",
+              "ViewState": "AgIAAAMAAAAAAAAAAAAQwAoAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-11-28T20:02:36.342Z",
               "EditorCaption": "",
@@ -84,13 +138,13 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 7,
+              "DocumentIndex": 1,
               "Title": "Student.razor",
               "DocumentMoniker": "D:\\TeachAI\\HackEPS2026\\TeachAI\\Components\\Pages\\Credentials\\Student.razor",
               "RelativeDocumentMoniker": "TeachAI\\Components\\Pages\\Credentials\\Student.razor",
               "ToolTip": "D:\\TeachAI\\HackEPS2026\\TeachAI\\Components\\Pages\\Credentials\\Student.razor",
               "RelativeToolTip": "TeachAI\\Components\\Pages\\Credentials\\Student.razor",
-              "ViewState": "AgIAAGoAAAAAAAAAAAAYwG8AAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAJwAAAAAAAAAAAAswKoAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
               "WhenOpened": "2026-11-28T19:48:00.867Z",
               "EditorCaption": "",
@@ -98,7 +152,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 10,
               "Title": "PythonActivity.razor",
               "DocumentMoniker": "D:\\TeachAI\\HackEPS2026\\TeachAI\\Components\\Pages\\LearningActivities\\PythonActivity.razor",
               "RelativeDocumentMoniker": "TeachAI\\Components\\Pages\\LearningActivities\\PythonActivity.razor",
@@ -107,18 +161,17 @@
               "ViewState": "AgIAAFsBAAAAAAAAAAAYwGcBAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
               "WhenOpened": "2026-11-28T19:20:44.479Z",
-              "EditorCaption": "",
               "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 7,
               "Title": "TeacherDashboard.razor",
               "DocumentMoniker": "D:\\TeachAI\\HackEPS2026\\TeachAI\\Components\\Pages\\TeacherDashboard.razor",
               "RelativeDocumentMoniker": "TeachAI\\Components\\Pages\\TeacherDashboard.razor",
               "ToolTip": "D:\\TeachAI\\HackEPS2026\\TeachAI\\Components\\Pages\\TeacherDashboard.razor",
               "RelativeToolTip": "TeachAI\\Components\\Pages\\TeacherDashboard.razor",
-              "ViewState": "AgIAAMIAAAAAAAAAAAAIwMkAAAAFAAAAAAAAAA==",
+              "ViewState": "AgIAALwAAAAAAAAAAAApwMQAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
               "WhenOpened": "2026-11-28T19:10:35.563Z",
               "EditorCaption": "",
@@ -126,7 +179,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 8,
+              "DocumentIndex": 12,
               "Title": "Teacher.razor",
               "DocumentMoniker": "D:\\TeachAI\\HackEPS2026\\TeachAI\\Components\\Pages\\Credentials\\Teacher.razor",
               "RelativeDocumentMoniker": "TeachAI\\Components\\Pages\\Credentials\\Teacher.razor",
@@ -135,12 +188,11 @@
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAgAAAA0AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
               "WhenOpened": "2026-11-28T18:58:22.103Z",
-              "EditorCaption": "",
               "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 13,
+              "DocumentIndex": 16,
               "Title": "20261128185152_InitialCreate.cs",
               "DocumentMoniker": "D:\\TeachAI\\HackEPS2026\\TeachAI\\Migrations\\20261128185152_InitialCreate.cs",
               "RelativeDocumentMoniker": "TeachAI\\Migrations\\20261128185152_InitialCreate.cs",
@@ -153,20 +205,21 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 9,
+              "DocumentIndex": 2,
               "Title": "Program.cs",
               "DocumentMoniker": "D:\\TeachAI\\HackEPS2026\\TeachAI\\Program.cs",
               "RelativeDocumentMoniker": "TeachAI\\Program.cs",
               "ToolTip": "D:\\TeachAI\\HackEPS2026\\TeachAI\\Program.cs",
               "RelativeToolTip": "TeachAI\\Program.cs",
-              "ViewState": "AgIAAEsAAAAAAAAAAAAswFcAAAAlAAAAAAAAAA==",
+              "ViewState": "AgIAAHAAAAAAAAAAAADwv5AAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-11-28T18:49:26.168Z",
+              "EditorCaption": "",
               "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 6,
+              "DocumentIndex": 11,
               "Title": "StudentsProgress.cs",
               "DocumentMoniker": "D:\\TeachAI\\HackEPS2026\\TeachAI\\Components\\Data\\Models\\StudentsProgress.cs",
               "RelativeDocumentMoniker": "TeachAI\\Components\\Data\\Models\\StudentsProgress.cs",
@@ -175,12 +228,11 @@
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAAtAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-11-28T18:40:34.768Z",
-              "EditorCaption": "",
               "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 10,
+              "DocumentIndex": 13,
               "Title": "Teacher.cs",
               "DocumentMoniker": "D:\\TeachAI\\HackEPS2026\\TeachAI\\Components\\Data\\Models\\Teacher.cs",
               "RelativeDocumentMoniker": "TeachAI\\Components\\Data\\Models\\Teacher.cs",
@@ -193,7 +245,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 9,
               "Title": "Classroom.cs",
               "DocumentMoniker": "D:\\TeachAI\\HackEPS2026\\TeachAI\\Components\\Data\\Models\\Classroom.cs",
               "RelativeDocumentMoniker": "TeachAI\\Components\\Data\\Models\\Classroom.cs",
@@ -202,18 +254,17 @@
               "ViewState": "AgIAAAYAAAAAAAAAAAAYwAwAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-11-28T18:36:06.905Z",
-              "EditorCaption": "",
               "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 5,
               "Title": "Student.cs",
               "DocumentMoniker": "D:\\TeachAI\\HackEPS2026\\TeachAI\\Components\\Data\\Models\\Student.cs",
               "RelativeDocumentMoniker": "TeachAI\\Components\\Data\\Models\\Student.cs",
               "ToolTip": "D:\\TeachAI\\HackEPS2026\\TeachAI\\Components\\Data\\Models\\Student.cs",
               "RelativeToolTip": "TeachAI\\Components\\Data\\Models\\Student.cs",
-              "ViewState": "AgIAAA0AAAAAAAAAAAAkwBIAAAAjAAAAAAAAAA==",
+              "ViewState": "AgIAAAwAAAAAAAAAAAAYwBcAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-11-28T18:30:39.338Z",
               "EditorCaption": "",
@@ -221,13 +272,13 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 4,
               "Title": "ApplicationDbContext.cs",
               "DocumentMoniker": "D:\\TeachAI\\HackEPS2026\\TeachAI\\Components\\Data\\ApplicationDbContext.cs",
               "RelativeDocumentMoniker": "TeachAI\\Components\\Data\\ApplicationDbContext.cs",
               "ToolTip": "D:\\TeachAI\\HackEPS2026\\TeachAI\\Components\\Data\\ApplicationDbContext.cs",
               "RelativeToolTip": "TeachAI\\Components\\Data\\ApplicationDbContext.cs",
-              "ViewState": "AgIAADEAAAAAAAAAAAAAwDcAAABGAAAAAAAAAA==",
+              "ViewState": "AgIAABEAAAAAAAAAAAAYwBkAAAAgAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-11-28T18:30:21.167Z",
               "EditorCaption": "",
@@ -235,7 +286,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 11,
+              "DocumentIndex": 14,
               "Title": "Home.razor",
               "DocumentMoniker": "D:\\TeachAI\\HackEPS2026\\TeachAI\\Components\\Pages\\Home.razor",
               "RelativeDocumentMoniker": "TeachAI\\Components\\Pages\\Home.razor",
@@ -248,7 +299,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 12,
+              "DocumentIndex": 15,
               "Title": "AccessControl.razor",
               "DocumentMoniker": "D:\\TeachAI\\HackEPS2026\\TeachAI\\Components\\Pages\\Credentials\\AccessControl.razor",
               "RelativeDocumentMoniker": "TeachAI\\Components\\Pages\\Credentials\\AccessControl.razor",

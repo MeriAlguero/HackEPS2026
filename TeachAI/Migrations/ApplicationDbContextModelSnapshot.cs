@@ -50,9 +50,6 @@ namespace TeachAI.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("ClassroomId")
-                        .HasColumnType("INTEGER");
-
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -71,11 +68,34 @@ namespace TeachAI.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.ToTable("Students");
+                });
+
+            modelBuilder.Entity("TeachAI.Components.Data.Models.StudentClassroom", b =>
+                {
+                    b.Property<int>("StudentId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ClassroomId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("JoinedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("StudentId", "ClassroomId");
 
                     b.HasIndex("ClassroomId");
 
-                    b.ToTable("Students");
+                    b.ToTable("StudentClassrooms");
                 });
 
             modelBuilder.Entity("TeachAI.Components.Data.Models.StudentProgress", b =>
@@ -141,15 +161,23 @@ namespace TeachAI.Migrations
                     b.Navigation("Teacher");
                 });
 
-            modelBuilder.Entity("TeachAI.Components.Data.Models.Student", b =>
+            modelBuilder.Entity("TeachAI.Components.Data.Models.StudentClassroom", b =>
                 {
                     b.HasOne("TeachAI.Components.Data.Models.Classroom", "Classroom")
-                        .WithMany("Students")
+                        .WithMany("StudentClassrooms")
                         .HasForeignKey("ClassroomId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("TeachAI.Components.Data.Models.Student", "Student")
+                        .WithMany("Classrooms")
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Classroom");
+
+                    b.Navigation("Student");
                 });
 
             modelBuilder.Entity("TeachAI.Components.Data.Models.StudentProgress", b =>
@@ -165,7 +193,12 @@ namespace TeachAI.Migrations
 
             modelBuilder.Entity("TeachAI.Components.Data.Models.Classroom", b =>
                 {
-                    b.Navigation("Students");
+                    b.Navigation("StudentClassrooms");
+                });
+
+            modelBuilder.Entity("TeachAI.Components.Data.Models.Student", b =>
+                {
+                    b.Navigation("Classrooms");
                 });
 
             modelBuilder.Entity("TeachAI.Components.Data.Models.Teacher", b =>

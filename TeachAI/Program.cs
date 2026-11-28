@@ -16,6 +16,7 @@ namespace TeachAI
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
             options.UseSqlite("Data Source=looplens.db"));
             builder.Services.AddScoped<IPasswordHasher<Teacher>, PasswordHasher<Teacher>>();
+            builder.Services.AddScoped<IPasswordHasher<Student>, PasswordHasher<Student>>();
 
             builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>
             {
@@ -81,6 +82,67 @@ namespace TeachAI
 
                 return Results.Redirect("/teacher-dashboard");
             });
+
+            app.MapPost("/auth/student-login", async (
+                HttpContext context,
+                ApplicationDbContext db,
+                IPasswordHasher<Student> passwordHasher) =>
+            {
+                var form = await context.Request.ReadFormAsync();
+
+                var email = form["email"].ToString().Trim().ToLowerInvariant();
+                var password = form["password"].ToString();
+
+                var student = await db.Students
+                    .FirstOrDefaultAsync(s => s.Email == email);
+
+                if (student == null || !student.IsActive)
+                {
+                    return Results.Redirect("/student?error=invalid");
+                }
+
+                var result = passwordHasher.VerifyHashedPassword(
+                    student,
+                    student.PasswordHash,
+                    password);
+
+                if (result == PasswordVerificationResult.Failed)
+                {
+                    return Results.Redirect("/student?error=invalid");
+                }
+
+                var claims = new List<System.Security.Claims.Claim>
+    {
+        new(
+            System.Security.Claims.ClaimTypes.NameIdentifier,
+            student.Id.ToString()),
+
+        new(
+            System.Security.Claims.ClaimTypes.Name,
+            $"{student.FirstName} {student.LastName}"),
+
+        new(
+            System.Security.Claims.ClaimTypes.Email,
+            student.Email),
+
+        new(
+            System.Security.Claims.ClaimTypes.Role,
+            "Student")
+    };
+
+                var identity = new System.Security.Claims.ClaimsIdentity(
+                    claims,
+                    CookieAuthenticationDefaults.AuthenticationScheme);
+
+                var principal = new System.Security.Claims.ClaimsPrincipal(identity);
+
+                await context.SignInAsync(
+                    CookieAuthenticationDefaults.AuthenticationScheme,
+                    principal);
+
+                return Results.Redirect("/student-dashboard");
+            });
+
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
