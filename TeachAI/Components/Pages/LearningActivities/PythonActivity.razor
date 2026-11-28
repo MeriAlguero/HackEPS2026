@@ -1,163 +1,182 @@
 ﻿@page "/activities/python"
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Security.Claims
+@using TeachAI.Data
+@using TeachAI.Components.Data.Models
+
+@attribute [Authorize(Roles = "Student")]
+
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject ApplicationDbContext Db
 
 <PageTitle>TechAI - Python Conditionals</PageTitle>
 
 <div class="container mt-4">
-
-    <h1>🐍 Python Learning Path</h1>
-    <p class="text-muted">Learn Python conditional statements step by step.</p>
-
-    <div class="card shadow-sm mt-4">
-        <div class="card-body">
-            <div class="d-flex justify-content-between">
-                <strong>Your progress</strong>
-                <span>@CompletedExercises / 6 completed</span>
-            </div>
-
-            <div class="progress mt-2">
-                <div class="progress-bar"
-                     role="progressbar"
-                     style="@($"width: {ProgressPercentage}%")">
-                </div>
-            </div>
-        </div>
-    </div>
-
-    @if (!ShowExercise)
+@if (IsLoading)
     {
-        <div class="card shadow-sm mt-4">
-            <div class="card-body">
-                <h4>Conditional Statements</h4>
-                <p>Complete each exercise to unlock the next one.</p>
-
-                @foreach (var exercise in Exercises)
-                {
-                    <div class="border rounded p-3 mb-3">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div>
-                                <strong>@(exercise.Number). @exercise.Title</strong>
-                                <p class="text-muted mb-0">@exercise.Description</p>
-                            </div>
-
-                            @if (exercise.Completed)
-                            {
-                                <span class="badge bg-success">Completed ✓</span>
-                            }
-                            else if (exercise.Number == CompletedExercises + 1)
-                            {
-                                <span class="badge bg-primary">Available</span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-secondary">Locked 🔒</span>
-                            }
-                        </div>
-
-                        @if (!exercise.Completed &&
-                             exercise.Number == CompletedExercises + 1)
-                        {
-                            <button class="btn btn-primary mt-3"
-                                    @onclick="() => StartExercise(exercise.Number)">
-                                Start exercise
-                            </button>
-                        }
-                    </div>
-                }
-
-                @if (AllCompleted)
-                {
-                    <div class="alert alert-success">
-                        <h4>🎉 Congratulations!</h4>
-                        You completed all six Python conditional exercises!
-                    </div>
-                }
-            </div>
+        <div class="alert alert-info mt-4">
+            Loading your learning progress...
         </div>
     }
     else
     {
+
+        <h1>🐍 Python Learning Path</h1>
+        <p class="text-muted">Learn Python conditional statements step by step.</p>
+
         <div class="card shadow-sm mt-4">
             <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <strong>Your progress</strong>
+                    <span>@CompletedExercises / 6 completed</span>
+                </div>
 
-                <h3>Exercise @CurrentExercise.Number: @CurrentExercise.Title</h3>
-
-                <p>@CurrentExercise.Description</p>
-
-                <p>Read this Python code and answer the question.</p>
-
-                <pre class="bg-light p-3 rounded"><code>@CurrentExercise.Code</code></pre>
-
-                <h5 class="mt-4">@CurrentExercise.Question</h5>
-
-                @for (int i = 0; i < CurrentExercise.Options.Count; i++)
-                {
-                    var optionNumber = i + 1;
-
-                    <div class="form-check mb-2">
-                        <input class="form-check-input"
-                               type="radio"
-                               name="answer"
-                               id="@($"answer{optionNumber}")"
-                               checked="@(SelectedAnswer == optionNumber.ToString())"
-                               @onchange="@(() => SelectAnswer(optionNumber.ToString()))" />
-
-                        <label class="form-check-label"
-                               for="@($"answer{optionNumber}")">
-                            @CurrentExercise.Options[i]
-                        </label>
+                <div class="progress mt-2">
+                    <div class="progress-bar"
+                    role="progressbar"
+                    style="@($"width: {ProgressPercentage}%")">
                     </div>
-                }
-
-                <button class="btn btn-primary mt-3"
-                        disabled="@string.IsNullOrEmpty(SelectedAnswer)"
-                        @onclick="CheckAnswer">
-                    Check answer
-                </button>
-
-                <button class="btn btn-outline-secondary mt-3 ms-2"
-                        @onclick="GetHint">
-                    Get a hint 💡
-                </button>
-
-                @if (HintLevel == 1)
-                {
-                    <div class="alert alert-info mt-3">
-                        💡 @CurrentExercise.Hint1
-                    </div>
-                }
-                else if (HintLevel == 2)
-                {
-                    <div class="alert alert-info mt-3">
-                        💡 @CurrentExercise.Hint2
-                    </div>
-                }
-
-                @if (ShowFeedback && !IsCorrect)
-                {
-                    <div class="alert alert-warning mt-3">
-                        Not quite! Try again. Read the code carefully.
-                    </div>
-                }
-
-                @if (ShowFeedback && IsCorrect)
-                {
-                    <div class="alert alert-success mt-3">
-                        <h5>Correct! 🎉</h5>
-                        @CurrentExercise.Explanation
-
-                        <p class="mt-2 mb-0">
-                            You have completed this exercise!
-                        </p>
-                    </div>
-
-                    <button class="btn btn-success mt-3"
-                            @onclick="ReturnToPath">
-                        Return to learning path
-                    </button>
-                }
-
+                </div>
             </div>
         </div>
+
+        @if (!ShowExercise)
+        {
+            <div class="card shadow-sm mt-4">
+                <div class="card-body">
+                    <h4>Conditional Statements</h4>
+                    <p>Complete each exercise to unlock the next one.</p>
+
+                    @foreach (var exercise in Exercises)
+                    {
+                        <div class="border rounded p-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>@(exercise.Number). @exercise.Title</strong>
+                                    <p class="text-muted mb-0">@exercise.Description</p>
+                                </div>
+
+                                @if (exercise.Completed)
+                                {
+                                    <span class="badge bg-success">Completed ✓</span>
+                                }
+                                else if (exercise.Number == CompletedExercises + 1)
+                                {
+                                    <span class="badge bg-primary">Available</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Locked 🔒</span>
+                                }
+                            </div>
+
+                            @if (!exercise.Completed &&
+                                                                                 exercise.Number == CompletedExercises + 1)
+                            {
+                                <button class="btn btn-primary mt-3"
+                                @onclick="() => StartExercise(exercise.Number)">
+                                    Start exercise
+                                </button>
+                            }
+                        </div>
+                    }
+
+                    @if (AllCompleted)
+                    {
+                        <div class="alert alert-success">
+                            <h4>🎉 Congratulations!</h4>
+                            You completed all six Python conditional exercises!
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="card shadow-sm mt-4">
+                <div class="card-body">
+
+                    <h3>Exercise @CurrentExercise.Number: @CurrentExercise.Title</h3>
+
+                    <p>@CurrentExercise.Description</p>
+
+                    <p>Read this Python code and answer the question.</p>
+
+                    <pre class="bg-light p-3 rounded"><code>@CurrentExercise.Code</code></pre>
+
+                    <h5 class="mt-4">@CurrentExercise.Question</h5>
+
+                    @for (int i = 0; i < CurrentExercise.Options.Count; i++)
+                    {
+                        var optionNumber = i + 1;
+
+                        <div class="form-check mb-2">
+                            <input class="form-check-input"
+                            type="radio"
+                            name="answer"
+                            id="@($"answer{optionNumber}")"
+                            checked="@(SelectedAnswer == optionNumber.ToString())"
+                            @onchange="@(() => SelectAnswer(optionNumber.ToString()))" />
+
+                            <label class="form-check-label"
+                            for="@($"answer{optionNumber}")">
+                                @CurrentExercise.Options[i]
+                            </label>
+                        </div>
+                    }
+
+                    <button class="btn btn-primary mt-3"
+                    disabled="@string.IsNullOrEmpty(SelectedAnswer)"
+                    @onclick="CheckAnswer">
+                        Check answer
+                    </button>
+
+                    <button class="btn btn-outline-secondary mt-3 ms-2"
+                    @onclick="GetHint">
+                        Get a hint 💡
+                    </button>
+
+                    @if (HintLevel == 1)
+                    {
+                        <div class="alert alert-info mt-3">
+                            💡 @CurrentExercise.Hint1
+                        </div>
+                    }
+                    else if (HintLevel == 2)
+                    {
+                        <div class="alert alert-info mt-3">
+                            💡 @CurrentExercise.Hint2
+                        </div>
+                    }
+
+                    @if (ShowFeedback && !IsCorrect)
+                    {
+                        <div class="alert alert-warning mt-3">
+                            Not quite! Try again. Read the code carefully.
+                        </div>
+                    }
+
+                    @if (ShowFeedback && IsCorrect)
+                    {
+                        <div class="alert alert-success mt-3">
+                            <h5>Correct! 🎉</h5>
+                            @CurrentExercise.Explanation
+
+                            <p class="mt-2 mb-0">
+                                You have completed this exercise!
+                            </p>
+                        </div>
+
+                        <button class="btn btn-success mt-3"
+                        @onclick="ReturnToPath">
+                            Return to learning path
+                        </button>
+                    }
+
+                </div>
+            </div>
+        }
     }
 
 </div>
@@ -294,7 +313,9 @@
             Explanation = "82 is below 90 but greater than or equal to 70. The ELIF branch runs and prints Good."
         }
     };
-
+    private int StudentId;
+    private bool IsLoading = true;
+    private string SaveError = "";
     private int CurrentExerciseNumber = 1;
     private bool ShowExercise = false;
     private string SelectedAnswer = "";
@@ -313,7 +334,23 @@
 
     private bool AllCompleted =>
         CompletedExercises == Exercises.Count;
+    
 
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+
+        var user = authState.User;
+
+        var studentIdValue = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (int.TryParse(studentIdValue, out int studentId))
+        {
+            StudentId = studentId;
+        }
+
+        IsLoading = false;
+    }
     private void StartExercise(int number)
     {
         CurrentExerciseNumber = number;
@@ -330,14 +367,37 @@
         ShowFeedback = false;
     }
 
-    private void CheckAnswer()
+    private async Task CheckAnswer()
     {
+        SaveError = "";
+
         IsCorrect = SelectedAnswer == CurrentExercise.CorrectAnswer;
         ShowFeedback = true;
 
-        if (IsCorrect)
+        var attempt = new ExerciseAttempt
         {
-            CurrentExercise.Completed = true;
+            StudentId = StudentId,
+            Topic = "Python Conditionals",
+            ExerciseTitle = CurrentExercise.Title,
+            Answer = CurrentExercise.Options[int.Parse(SelectedAnswer) - 1],
+            IsCorrect = IsCorrect,
+            UsedHint = HintLevel > 0,
+            AttemptDate = DateTime.UtcNow
+        };
+
+        try
+        {
+            Db.ExerciseAttempts.Add(attempt);
+            await Db.SaveChangesAsync();
+
+            if (IsCorrect)
+            {
+                CurrentExercise.Completed = true;
+            }
+        }
+        catch (Exception)
+        {
+            SaveError = "Your answer could not be saved. Please try again.";
         }
     }
 

@@ -44,6 +44,43 @@ namespace TeachAI.Migrations
                     b.ToTable("Classrooms");
                 });
 
+            modelBuilder.Entity("TeachAI.Components.Data.Models.ExerciseAttempt", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Answer")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("AttemptDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ExerciseTitle")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsCorrect")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Topic")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("UsedHint")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudentId");
+
+                    b.ToTable("ExerciseAttempts");
+                });
+
             modelBuilder.Entity("TeachAI.Components.Data.Models.Student", b =>
                 {
                     b.Property<int>("Id")
@@ -159,6 +196,17 @@ namespace TeachAI.Migrations
                         .IsRequired();
 
                     b.Navigation("Teacher");
+                });
+
+            modelBuilder.Entity("TeachAI.Components.Data.Models.ExerciseAttempt", b =>
+                {
+                    b.HasOne("TeachAI.Components.Data.Models.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Student");
                 });
 
             modelBuilder.Entity("TeachAI.Components.Data.Models.StudentClassroom", b =>

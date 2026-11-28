@@ -57,5 +57,6 @@ namespace TeachAI.Data
         public DbSet<StudentProgress> StudentProgresses { get; set; }
         public DbSet<Classroom> Classrooms { get; set; }
         public DbSet<StudentClassroom> StudentClassrooms { get; set; }
+        public DbSet<ExerciseAttempt> ExerciseAttempts { get; set; }
     }
 }
