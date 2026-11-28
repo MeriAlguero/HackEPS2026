@@ -28,11 +28,19 @@ namespace TeachAI.Data
                 .WithMany(t => t.Classrooms)
                 .HasForeignKey(c => c.TeacherId);
 
-            // Relación clase-alumnos
-            modelBuilder.Entity<Student>()
-                .HasOne(s => s.Classroom)
-                .WithMany(c => c.Students)
-                .HasForeignKey(s => s.ClassroomId);
+            // Relación muchos a muchos entre alumnos y aulas
+            modelBuilder.Entity<StudentClassroom>()
+                .HasKey(sc => new { sc.StudentId, sc.ClassroomId });
+
+            modelBuilder.Entity<StudentClassroom>()
+                .HasOne(sc => sc.Student)
+                .WithMany(s => s.Classrooms)
+                .HasForeignKey(sc => sc.StudentId);
+
+            modelBuilder.Entity<StudentClassroom>()
+                .HasOne(sc => sc.Classroom)
+                .WithMany(c => c.StudentClassrooms)
+                .HasForeignKey(sc => sc.ClassroomId);
 
             // Relación alumno-progreso
             modelBuilder.Entity<StudentProgress>()
@@ -45,5 +53,6 @@ namespace TeachAI.Data
         public DbSet<Student> Students { get; set; }
         public DbSet<StudentProgress> StudentProgresses { get; set; }
         public DbSet<Classroom> Classrooms { get; set; }
+        public DbSet<StudentClassroom> StudentClassrooms { get; set; }
     }
 }

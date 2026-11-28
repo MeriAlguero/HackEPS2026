@@ -1,16 +1,26 @@
 ﻿@page "/teacher-dashboard"
 
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.EntityFrameworkCore
+@using System.Security.Claims
+@using TeachAI.Data
+@using TeachAI.Components.Data.Models
+
+@attribute [Authorize]
+
+@inject ApplicationDbContext Db
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
 <PageTitle>TechAI - Teacher Dashboard</PageTitle>
 
 <div class="container mt-5">
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h1>👩‍🏫 Teacher Dashboard</h1>
-            <p class="text-muted">
-                Welcome to your TechAI teaching space!
-            </p>
-        </div>
+    <div class="mb-4">
+        <h1>👩‍🏫 Teacher Dashboard</h1>
+        <p class="text-muted">
+            Welcome to your TechAI teaching space!
+        </p>
     </div>
 
     <div class="row g-4">
@@ -18,13 +28,97 @@
         <div class="col-md-6">
             <div class="card shadow-sm h-100">
                 <div class="card-body p-4">
+
                     <h3>📚 My Classes</h3>
                     <p class="text-muted">
                         Create and manage your classrooms.
                     </p>
-                    <button class="btn btn-primary" disabled>
-                        Coming soon
+
+                    <label class="form-label">Classroom name</label>
+                    <input class="form-control mb-3"
+                           @bind="NewClassroomName"
+                           placeholder="Example: Python beginners" />
+
+                    <button class="btn btn-primary"
+                            @onclick="CreateClassroom">
+                        Create classroom
                     </button>
+
+                    @if (!string.IsNullOrEmpty(Message))
+                    {
+                        <div class="alert alert-info mt-3">
+                            @Message
+                        </div>
+                    }
+
+                    <hr />
+
+                    <h5>Your classrooms</h5>
+
+                    @if (Classrooms.Count == 0)
+                    {
+                        <p class="text-muted">
+                            You haven't created any classrooms yet.
+                        </p>
+                    }
+                    else
+                    {
+                        @foreach (var classroom in Classrooms)
+                        {
+                            <div class="border rounded p-3 mb-3">
+
+                                <h5>@classroom.Name</h5>
+
+                                <p class="mb-2">
+                                    Access code:
+                                    <strong>@classroom.Code</strong>
+                                </p>
+
+                                <p class="text-muted mb-2">
+                                    Students: @classroom.Students.Count
+                                </p>
+
+                                <hr />
+
+                                <h6>👨‍🎓 Students</h6>
+
+                                @if (classroom.Students.Count == 0)
+                                {
+                                    <p class="text-muted mb-0">
+                                        No students have joined this classroom yet.
+                                    </p>
+                                }
+                                else
+                                {
+                                    @foreach (var student in classroom.Students)
+                                    {
+                                        <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+
+                                            <span>
+                                                @student.FirstName @student.LastName
+                                            </span>
+
+                                            @if (student.IsActive)
+                                            {
+                                                <span class="badge bg-success">
+                                                    Active
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">
+                                                    Inactive
+                                                </span>
+                                            }
+
+                                        </div>
+                                    }
+                                }
+
+                            </div>
+                        }
+                    }
+
                 </div>
             </div>
         </div>
@@ -72,5 +166,80 @@
         </div>
 
     </div>
-
 </div>
+
+@code {
+    private string NewClassroomName = "";
+    private string Message = "";
+    private int TeacherId;
+
+    private List<Classroom> Classrooms = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState =
+            await AuthenticationStateProvider.GetAuthenticationStateAsync();
+
+        var user = authState.User;
+
+        var teacherIdValue =
+            user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (int.TryParse(teacherIdValue, out int id))
+        {
+            TeacherId = id;
+            await LoadClassrooms();
+        }
+    }
+   
+    private async Task LoadClassrooms()
+    {
+        Classrooms = await Db.Classrooms
+            .Where(c => c.TeacherId == TeacherId)
+            .Include(c => c.StudentClassrooms)
+                .ThenInclude(sc => sc.Student)
+            .OrderBy(c => c.Name)
+            .ToListAsync();
+    }
+    private async Task CreateClassroom()
+    {
+        Message = "";
+
+        if (string.IsNullOrWhiteSpace(NewClassroomName))
+        {
+            Message = "Please enter a classroom name.";
+            return;
+        }
+
+        if (TeacherId == 0)
+        {
+            Message = "Could not identify your teacher account.";
+            return;
+        }
+
+        string code;
+
+        do
+        {
+            code = Guid.NewGuid()
+                .ToString("N")[..6]
+                .ToUpperInvariant();
+
+        } while (await Db.Classrooms.AnyAsync(c => c.Code == code));
+
+        var classroom = new Classroom
+        {
+            Name = NewClassroomName.Trim(),
+            Code = code,
+            TeacherId = TeacherId
+        };
+
+        Db.Classrooms.Add(classroom);
+        await Db.SaveChangesAsync();
+
+        NewClassroomName = "";
+        Message = "Classroom created successfully!";
+
+        await LoadClassrooms();
+    }
+}

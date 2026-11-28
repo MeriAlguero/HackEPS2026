@@ -11,14 +11,13 @@
         public string LastName { get; set; } = "";
 
         public string Email { get; set; } = "";
-
+        public string PasswordHash { get; set; } = "";
         // Student information
         public DateTime EnrollmentDate { get; set; }
             = DateTime.UtcNow;
 
         public bool IsActive { get; set; } = true;
-        public int ClassroomId { get; set; }
-
-        public Classroom? Classroom { get; set; }
+        public ICollection<StudentClassroom> Classrooms { get; set; }
+    = new List<StudentClassroom>();
     }
 }
