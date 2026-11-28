@@ -17,5 +17,8 @@
             = DateTime.UtcNow;
 
         public bool IsActive { get; set; } = true;
+        public int ClassroomId { get; set; }
+
+        public Classroom? Classroom { get; set; }
     }
 }

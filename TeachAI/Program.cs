@@ -1,6 +1,10 @@
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using TeachAI.Data;
 using TeachAI.Components;
+using TeachAI.Components.Data.Models;
+using TeachAI.Data;
 
 namespace TeachAI
 {
@@ -11,17 +15,72 @@ namespace TeachAI
             var builder = WebApplication.CreateBuilder(args);
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
             options.UseSqlite("Data Source=looplens.db"));
+            builder.Services.AddScoped<IPasswordHasher<Teacher>, PasswordHasher<Teacher>>();
 
+            builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>
+            {
+                options.LoginPath = "/teacher";
+                options.AccessDeniedPath = "/teacher";
+                options.Cookie.Name = "TechAI.Auth";
+                options.ExpireTimeSpan = TimeSpan.FromHours(8);
+                options.SlidingExpiration = true;
+            });
+
+            builder.Services.AddAuthorization();
+            builder.Services.AddCascadingAuthenticationState();
             // Add services to the container.
             builder.Services.AddRazorComponents()
                 .AddInteractiveServerComponents();
 
             var app = builder.Build();
-            using (var scope = app.Services.CreateScope())
+            app.MapPost("/auth/login", async (
+            HttpContext context,
+            ApplicationDbContext db,
+            IPasswordHasher<Teacher> passwordHasher) =>
             {
-                var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-                db.Database.EnsureCreated();
-            }
+                var form = await context.Request.ReadFormAsync();
+
+                var email = form["email"].ToString().Trim().ToLowerInvariant();
+                var password = form["password"].ToString();
+
+                var teacher = await db.Teachers
+                    .FirstOrDefaultAsync(t => t.Email == email);
+
+                if (teacher == null)
+                {
+                    return Results.Redirect("/teacher?error=invalid");
+                }
+
+                var result = passwordHasher.VerifyHashedPassword(
+                    teacher,
+                    teacher.PasswordHash,
+                    password);
+
+                if (result == PasswordVerificationResult.Failed)
+                {
+                    return Results.Redirect("/teacher?error=invalid");
+                }
+
+                var claims = new List<System.Security.Claims.Claim>
+                {
+                    new(System.Security.Claims.ClaimTypes.NameIdentifier, teacher.Id.ToString()),
+                    new(System.Security.Claims.ClaimTypes.Name, teacher.FullName),
+                    new(System.Security.Claims.ClaimTypes.Email, teacher.Email),
+                    new(System.Security.Claims.ClaimTypes.Role, "Teacher")
+                };
+
+                var identity = new System.Security.Claims.ClaimsIdentity(
+                    claims,
+                    CookieAuthenticationDefaults.AuthenticationScheme);
+
+                var principal = new System.Security.Claims.ClaimsPrincipal(identity);
+
+                await context.SignInAsync(
+                    CookieAuthenticationDefaults.AuthenticationScheme,
+                    principal);
+
+                return Results.Redirect("/teacher-dashboard");
+            });
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
@@ -33,6 +92,9 @@ namespace TeachAI
 
             app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
             app.UseHttpsRedirection();
+
+            app.UseAuthentication();
+            app.UseAuthorization();
 
             app.UseAntiforgery();
 

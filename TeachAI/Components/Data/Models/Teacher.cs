@@ -9,5 +9,6 @@
         public string Email { get; set; } = "";
 
         public string PasswordHash { get; set; } = "";
+        public ICollection<Classroom> Classrooms { get; set; } = new List<Classroom>();
     }
 }

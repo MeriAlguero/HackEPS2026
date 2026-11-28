@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "D:\\TeachAI\\TeachAI\\TeachAI.csproj": {}
+    "D:\\TeachAI\\HackEPS2026\\TeachAI\\TeachAI.csproj": {}
   },
   "projects": {
-    "D:\\TeachAI\\TeachAI\\TeachAI.csproj": {
+    "D:\\TeachAI\\HackEPS2026\\TeachAI\\TeachAI.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\TeachAI\\TeachAI\\TeachAI.csproj",
+        "projectUniqueName": "D:\\TeachAI\\HackEPS2026\\TeachAI\\TeachAI.csproj",
         "projectName": "TeachAI",
-        "projectPath": "D:\\TeachAI\\TeachAI\\TeachAI.csproj",
+        "projectPath": "D:\\TeachAI\\HackEPS2026\\TeachAI\\TeachAI.csproj",
         "packagesPath": "C:\\Users\\Meri\\.nuget\\packages\\",
-        "outputPath": "D:\\TeachAI\\TeachAI\\obj\\",
+        "outputPath": "D:\\TeachAI\\HackEPS2026\\TeachAI\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "D:\\visual_studio cache\\Shared\\NuGetPackages"
@@ -45,7 +45,7 @@
           "auditLevel": "low",
           "auditMode": "all"
         },
-        "SdkAnalysisLevel": "10.0.400"
+        "SdkAnalysisLevel": "11.0.100"
       },
       "frameworks": {
         "net10.0": {
@@ -55,10 +55,16 @@
             "Microsoft.AspNetCore.App.Internal.Assets": {
               "suppressParent": "All",
               "target": "Package",
-              "version": "[10.0.11, )",
+              "version": "[10.0.15, )",
               "autoReferenced": true
             },
             "Microsoft.EntityFrameworkCore.Sqlite": {
+              "target": "Package",
+              "version": "[10.0.15, )"
+            },
+            "Microsoft.EntityFrameworkCore.Tools": {
+              "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
+              "suppressParent": "All",
               "target": "Package",
               "version": "[10.0.15, )"
             }
@@ -82,7 +88,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.400/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\11.0.100/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.AspNetCore": "(,10.0.32767]",
             "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",
