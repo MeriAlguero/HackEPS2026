@@ -1,0 +1,359 @@
+﻿@page "/activities/python"
+
+<PageTitle>TechAI - Python Conditionals</PageTitle>
+
+<div class="container mt-4">
+
+    <h1>🐍 Python Learning Path</h1>
+    <p class="text-muted">Learn Python conditional statements step by step.</p>
+
+    <div class="card shadow-sm mt-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between">
+                <strong>Your progress</strong>
+                <span>@CompletedExercises / 6 completed</span>
+            </div>
+
+            <div class="progress mt-2">
+                <div class="progress-bar"
+                     role="progressbar"
+                     style="@($"width: {ProgressPercentage}%")">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (!ShowExercise)
+    {
+        <div class="card shadow-sm mt-4">
+            <div class="card-body">
+                <h4>Conditional Statements</h4>
+                <p>Complete each exercise to unlock the next one.</p>
+
+                @foreach (var exercise in Exercises)
+                {
+                    <div class="border rounded p-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>@(exercise.Number). @exercise.Title</strong>
+                                <p class="text-muted mb-0">@exercise.Description</p>
+                            </div>
+
+                            @if (exercise.Completed)
+                            {
+                                <span class="badge bg-success">Completed ✓</span>
+                            }
+                            else if (exercise.Number == CompletedExercises + 1)
+                            {
+                                <span class="badge bg-primary">Available</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Locked 🔒</span>
+                            }
+                        </div>
+
+                        @if (!exercise.Completed &&
+                             exercise.Number == CompletedExercises + 1)
+                        {
+                            <button class="btn btn-primary mt-3"
+                                    @onclick="() => StartExercise(exercise.Number)">
+                                Start exercise
+                            </button>
+                        }
+                    </div>
+                }
+
+                @if (AllCompleted)
+                {
+                    <div class="alert alert-success">
+                        <h4>🎉 Congratulations!</h4>
+                        You completed all six Python conditional exercises!
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm mt-4">
+            <div class="card-body">
+
+                <h3>Exercise @CurrentExercise.Number: @CurrentExercise.Title</h3>
+
+                <p>@CurrentExercise.Description</p>
+
+                <p>Read this Python code and answer the question.</p>
+
+                <pre class="bg-light p-3 rounded"><code>@CurrentExercise.Code</code></pre>
+
+                <h5 class="mt-4">@CurrentExercise.Question</h5>
+
+                @for (int i = 0; i < CurrentExercise.Options.Count; i++)
+                {
+                    var optionNumber = i + 1;
+
+                    <div class="form-check mb-2">
+                        <input class="form-check-input"
+                               type="radio"
+                               name="answer"
+                               id="@($"answer{optionNumber}")"
+                               checked="@(SelectedAnswer == optionNumber.ToString())"
+                               @onchange="@(() => SelectAnswer(optionNumber.ToString()))" />
+
+                        <label class="form-check-label"
+                               for="@($"answer{optionNumber}")">
+                            @CurrentExercise.Options[i]
+                        </label>
+                    </div>
+                }
+
+                <button class="btn btn-primary mt-3"
+                        disabled="@string.IsNullOrEmpty(SelectedAnswer)"
+                        @onclick="CheckAnswer">
+                    Check answer
+                </button>
+
+                <button class="btn btn-outline-secondary mt-3 ms-2"
+                        @onclick="GetHint">
+                    Get a hint 💡
+                </button>
+
+                @if (HintLevel == 1)
+                {
+                    <div class="alert alert-info mt-3">
+                        💡 @CurrentExercise.Hint1
+                    </div>
+                }
+                else if (HintLevel == 2)
+                {
+                    <div class="alert alert-info mt-3">
+                        💡 @CurrentExercise.Hint2
+                    </div>
+                }
+
+                @if (ShowFeedback && !IsCorrect)
+                {
+                    <div class="alert alert-warning mt-3">
+                        Not quite! Try again. Read the code carefully.
+                    </div>
+                }
+
+                @if (ShowFeedback && IsCorrect)
+                {
+                    <div class="alert alert-success mt-3">
+                        <h5>Correct! 🎉</h5>
+                        @CurrentExercise.Explanation
+
+                        <p class="mt-2 mb-0">
+                            You have completed this exercise!
+                        </p>
+                    </div>
+
+                    <button class="btn btn-success mt-3"
+                            @onclick="ReturnToPath">
+                        Return to learning path
+                    </button>
+                }
+
+            </div>
+        </div>
+    }
+
+</div>
+
+@code {
+    private class Exercise
+    {
+        public int Number { get; set; }
+        public string Title { get; set; } = "";
+        public string Description { get; set; } = "";
+        public string Code { get; set; } = "";
+        public string Question { get; set; } = "";
+        public List<string> Options { get; set; } = new();
+        public string CorrectAnswer { get; set; } = "";
+        public string Hint1 { get; set; } = "";
+        public string Hint2 { get; set; } = "";
+        public string Explanation { get; set; } = "";
+        public bool Completed { get; set; }
+    }
+
+    private List<Exercise> Exercises = new()
+    {
+        new Exercise
+        {
+            Number = 1,
+            Title = "IF basics",
+            Description = "Understand when a condition is true.",
+            Code = "temperature = 25\n\nif temperature > 20:\n    print(\"Warm\")",
+            Question = "What will the program print?",
+            Options = new List<string>
+            {
+                "Warm",
+                "Cold",
+                "Nothing is printed"
+            },
+            CorrectAnswer = "1",
+            Hint1 = "Look at the value of temperature. Is it greater than 20?",
+            Hint2 = "Compare 25 with 20. The condition uses the > operator.",
+            Explanation = "25 is greater than 20, so the condition is true and Python prints Warm."
+        },
+
+        new Exercise
+        {
+            Number = 2,
+            Title = "Understanding ELSE",
+            Description = "Understand what happens when a condition is false.",
+            Code = "age = 15\n\nif age >= 18:\n    print(\"Adult\")\nelse:\n    print(\"Minor\")",
+            Question = "What will the program print?",
+            Options = new List<string>
+            {
+                "Adult",
+                "Minor",
+                "Nothing is printed"
+            },
+            CorrectAnswer = "2",
+            Hint1 = "Is 15 greater than or equal to 18?",
+            Hint2 = "The condition is false. Which branch runs when the IF condition is false?",
+            Explanation = "15 is not greater than or equal to 18. The ELSE branch runs and prints Minor."
+        },
+
+        new Exercise
+        {
+            Number = 3,
+            Title = "Find the bug",
+            Description = "Identify an error in existing conditional code.",
+            Code = "score = 45\n\nif score >= 50:\n    print(\"Passed\")\nelse:\n    print(\"Passed\")",
+            Question = "What is the problem with this code?",
+            Options = new List<string>
+            {
+                "The IF condition is missing.",
+                "The ELSE branch should print Failed.",
+                "The variable score cannot contain 45."
+            },
+            CorrectAnswer = "2",
+            Hint1 = "Look at what happens when the score is below 50.",
+            Hint2 = "Both branches print the same message. Is that correct for a failing score?",
+            Explanation = "When the score is below 50, the ELSE branch runs. It should print Failed, not Passed."
+        },
+
+        new Exercise
+        {
+            Number = 4,
+            Title = "Predict the output",
+            Description = "Predict what a Python program will print.",
+            Code = "number = 7\n\nif number % 2 == 0:\n    print(\"Even\")\nelse:\n    print(\"Odd\")",
+            Question = "What will the program print?",
+            Options = new List<string>
+            {
+                "Even",
+                "Odd",
+                "7"
+            },
+            CorrectAnswer = "2",
+            Hint1 = "The % operator gives you the remainder after division.",
+            Hint2 = "7 divided by 2 leaves a remainder of 1. Is that equal to 0?",
+            Explanation = "7 % 2 is 1, so the IF condition is false and ELSE prints Odd."
+        },
+
+        new Exercise
+        {
+            Number = 5,
+            Title = "IF / ELIF / ELSE",
+            Description = "Understand how multiple conditions work.",
+            Code = "temperature = 25\n\nif temperature >= 30:\n    print(\"Hot\")\nelif temperature >= 20:\n    print(\"Warm\")\nelse:\n    print(\"Cold\")",
+            Question = "What will the program print?",
+            Options = new List<string>
+            {
+                "Hot",
+                "Warm",
+                "Cold"
+            },
+            CorrectAnswer = "2",
+            Hint1 = "First, check whether 25 is greater than or equal to 30.",
+            Hint2 = "The first condition is false. Now check whether 25 is greater than or equal to 20.",
+            Explanation = "The first condition is false, but the ELIF condition is true. Python prints Warm."
+        },
+
+        new Exercise
+        {
+            Number = 6,
+            Title = "Final challenge",
+            Description = "Apply everything you have learned.",
+            Code = "score = 82\n\nif score >= 90:\n    print(\"Excellent\")\nelif score >= 70:\n    print(\"Good\")\nelse:\n    print(\"Keep practicing\")",
+            Question = "What will the program print?",
+            Options = new List<string>
+            {
+                "Excellent",
+                "Good",
+                "Keep practicing"
+            },
+            CorrectAnswer = "2",
+            Hint1 = "Check the first condition: is 82 greater than or equal to 90?",
+            Hint2 = "The first condition is false. Is 82 greater than or equal to 70?",
+            Explanation = "82 is below 90 but greater than or equal to 70. The ELIF branch runs and prints Good."
+        }
+    };
+
+    private int CurrentExerciseNumber = 1;
+    private bool ShowExercise = false;
+    private string SelectedAnswer = "";
+    private bool ShowFeedback = false;
+    private bool IsCorrect = false;
+    private int HintLevel = 0;
+
+    private Exercise CurrentExercise =>
+        Exercises[CurrentExerciseNumber - 1];
+
+    private int CompletedExercises =>
+        Exercises.Count(e => e.Completed);
+
+    private int ProgressPercentage =>
+        (CompletedExercises * 100) / Exercises.Count;
+
+    private bool AllCompleted =>
+        CompletedExercises == Exercises.Count;
+
+    private void StartExercise(int number)
+    {
+        CurrentExerciseNumber = number;
+        ShowExercise = true;
+        SelectedAnswer = "";
+        ShowFeedback = false;
+        IsCorrect = false;
+        HintLevel = 0;
+    }
+
+    private void SelectAnswer(string answer)
+    {
+        SelectedAnswer = answer;
+        ShowFeedback = false;
+    }
+
+    private void CheckAnswer()
+    {
+        IsCorrect = SelectedAnswer == CurrentExercise.CorrectAnswer;
+        ShowFeedback = true;
+
+        if (IsCorrect)
+        {
+            CurrentExercise.Completed = true;
+        }
+    }
+
+    private void GetHint()
+    {
+        if (HintLevel < 2)
+        {
+            HintLevel++;
+        }
+    }
+
+    private void ReturnToPath()
+    {
+        ShowExercise = false;
+        SelectedAnswer = "";
+        ShowFeedback = false;
+        HintLevel = 0;
+    }
+}

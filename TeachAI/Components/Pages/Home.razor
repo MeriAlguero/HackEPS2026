@@ -1,0 +1,127 @@
+﻿@page "/"
+
+<PageTitle>LoopLens - Team Dashboard</PageTitle>
+
+<div class="container mt-4">
+
+    <h1 class="display-5 fw-bold">TechAI</h1>
+    <p class="text-muted">Team Intelligence Dashboard</p>
+
+    @{
+        var improving = Participants.Count(p => p.Status == "Mejorando");
+        var struggling = Participants.Count(p => p.Status == "Necesita ayuda");
+        var stable = Participants.Count(p => p.Status == "Estancada");
+    }
+
+    <div class="row g-3 mt-3">
+
+        <div class="col-md-4">
+            <div class="card border-success shadow-sm">
+                <div class="card-body">
+                    <h2 class="text-success">@improving</h2>
+                    <h5>Mejorando</h5>
+                    <p class="text-muted mb-0">Participantes que progresan.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-danger shadow-sm">
+                <div class="card-body">
+                    <h2 class="text-danger">@struggling</h2>
+                    <h5>Necesitan ayuda</h5>
+                    <p class="text-muted mb-0">Participantes con dificultades.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-warning shadow-sm">
+                <div class="card-body">
+                    <h2 class="text-warning">@stable</h2>
+                    <h5>Estancados</h5>
+                    <p class="text-muted mb-0">Participantes sin progreso reciente.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <h3 class="mt-5 mb-3">Seguimiento del equipo</h3>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Participante</th>
+                        <th>Área</th>
+                        <th>Estado</th>
+                        <th>Observaciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var person in Participants)
+                    {
+                        <tr>
+                            <td>@person.Name</td>
+                            <td>@person.Skill</td>
+                            <td>
+                                @if (person.Status == "Mejorando")
+                                {
+                                    <span class="badge bg-success">Mejorando</span>
+                                }
+                                else if (person.Status == "Estancada")
+                                {
+                                    <span class="badge bg-warning text-dark">Estancada</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Necesita ayuda</span>
+                                }
+                            </td>
+                            <td>@person.Notes</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+</div>
+
+@code {
+    public class Participant
+    {
+        public string Name { get; set; } = "";
+        public string Skill { get; set; } = "";
+        public string Status { get; set; } = "";
+        public string Notes { get; set; } = "";
+    }
+
+    private List<Participant> Participants = new()
+    {
+        new() {
+            Name = "Alex",
+            Skill = "Programación",
+            Status = "Mejorando",
+            Notes = "Resuelve problemas cada vez más rápido."
+        },
+        new() {
+            Name = "Maria",
+            Skill = "Comunicación",
+            Status = "Estancada",
+            Notes = "Necesita practicar presentaciones."
+        },
+        new() {
+            Name = "David",
+            Skill = "Resolución de problemas",
+            Status = "Necesita ayuda",
+            Notes = "Tiene dificultades con problemas complejos."
+        }
+    };
+}
+
