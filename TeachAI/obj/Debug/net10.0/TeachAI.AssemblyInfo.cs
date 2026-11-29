@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TeachAI")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e21b38d20b129bacdc30c3d4f1c0a80f0e59d9ef")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3ba7c4430d64c1a91dbe36d682030aaa0e6bcfb5")]
 [assembly: System.Reflection.AssemblyProductAttribute("TeachAI")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TeachAI")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

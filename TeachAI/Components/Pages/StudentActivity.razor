@@ -1,0 +1,352 @@
+﻿@page "/activities/{ActivityId:int}"
+
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Security.Claims
+@using Microsoft.EntityFrameworkCore
+@using TeachAI.Data
+@using TeachAI.Components.Data.Models
+
+@attribute [Authorize(Roles = "Student")]
+
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject ApplicationDbContext Db
+
+<PageTitle>TechAI - Activity</PageTitle>
+
+<div class="container mt-5">
+
+    @if (IsLoading)
+    {
+        <p>Loading activity...</p>
+    }
+    else if (Activity == null)
+    {
+        <div class="alert alert-warning">
+            Activity not found, not published, or you are not enrolled in its classroom.
+        </div>
+
+        <a href="/student-dashboard" class="btn btn-primary">
+            Back to dashboard
+        </a>
+    }
+    else if (Questions.Count == 0)
+    {
+        <div class="alert alert-info">
+            This activity does not have any questions yet.
+        </div>
+
+        <a href="/student-dashboard" class="btn btn-primary">
+            Back to dashboard
+        </a>
+    }
+    else
+    {
+        <a href="/student-dashboard" class="btn btn-outline-secondary mb-4">
+            ← Back to dashboard
+        </a>
+
+        <h1>📝 @Activity.Title</h1>
+        <p class="text-muted">@Activity.Description</p>
+
+        <div class="progress mb-4">
+            <div class="progress-bar"
+                 role="progressbar"
+                 style="@($"width: {((double)(CurrentQuestionIndex + (QuestionCompleted ? 1 : 0)) / Questions.Count) * 100}%")">
+            </div>
+        </div>
+
+        <p>
+            Question @(CurrentQuestionIndex + 1) of @Questions.Count
+        </p>
+
+        @if (CurrentQuestion != null)
+        {
+            <div class="card shadow-sm p-4">
+
+                <h4>@CurrentQuestion.QuestionText</h4>
+
+                @if (!string.IsNullOrWhiteSpace(CurrentQuestion.CodeSnippet))
+                {
+                    <pre class="bg-dark text-white p-3 rounded mt-3"><code>@CurrentQuestion.CodeSnippet</code></pre>
+                }
+
+                <hr />
+
+                <h5>Choose your answer:</h5>
+
+                @if (!QuestionCompleted)
+                {
+                    <div class="mt-3">
+
+                        <div class="form-check mb-3">
+                            <input class="form-check-input"
+                                   type="radio"
+                                   name="answer"
+                                   id="optionA"
+                                   checked="@(SelectedAnswer == "A")"
+                                   @onchange="@(() => SelectAnswer("A"))" />
+
+                            <label class="form-check-label" for="optionA">
+                                A. @CurrentQuestion.OptionA
+                            </label>
+                        </div>
+
+                        <div class="form-check mb-3">
+                            <input class="form-check-input"
+                                   type="radio"
+                                   name="answer"
+                                   id="optionB"
+                                   checked="@(SelectedAnswer == "B")"
+                                   @onchange="@(() => SelectAnswer("B"))" />
+
+                            <label class="form-check-label" for="optionB">
+                                B. @CurrentQuestion.OptionB
+                            </label>
+                        </div>
+
+                        <div class="form-check mb-3">
+                            <input class="form-check-input"
+                                   type="radio"
+                                   name="answer"
+                                   id="optionC"
+                                   checked="@(SelectedAnswer == "C")"
+                                   @onchange="@(() => SelectAnswer("C"))" />
+
+                            <label class="form-check-label" for="optionC">
+                                C. @CurrentQuestion.OptionC
+                            </label>
+                        </div>
+
+                    </div>
+
+                    <div class="mt-4">
+                        <button class="btn btn-outline-info me-2"
+                                @onclick="ShowNextHint"
+                                disabled="@(HintLevel >= 2)">
+                            💡 Get a hint
+                        </button>
+
+                        <button class="btn btn-primary"
+                                @onclick="SubmitAnswer"
+                                disabled="@string.IsNullOrEmpty(SelectedAnswer)">
+                            Submit answer
+                        </button>
+                    </div>
+
+                    @if (HintLevel >= 1)
+                    {
+                        <div class="alert alert-info mt-3">
+                            💡 @CurrentQuestion.Hint1
+                        </div>
+                    }
+
+                    @if (HintLevel >= 2)
+                    {
+                        <div class="alert alert-info">
+                            💡 @CurrentQuestion.Hint2
+                        </div>
+                    }
+                }
+                else
+                {
+                    @if (IsCorrect)
+                    {
+                        <div class="alert alert-success mt-3">
+                            <h5>🎉 Correct answer!</h5>
+                            Well done!
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-danger mt-3">
+                            <h5>Not quite right!</h5>
+                            The correct answer was
+                            @CurrentQuestion.CorrectOption.
+                        </div>
+                    }
+
+                    <div class="alert alert-info">
+                        <strong>Explanation:</strong>
+                        @CurrentQuestion.Explanation
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(SaveError))
+                    {
+                        <div class="alert alert-warning">
+                            @SaveError
+                        </div>
+                    }
+
+                    @if (CurrentQuestionIndex < Questions.Count - 1)
+                    {
+                        <button class="btn btn-primary"
+                                @onclick="NextQuestion">
+                            Next question →
+                        </button>
+                    }
+                    else
+                    {
+                        <div class="alert alert-success">
+                            🏆 You have completed this activity!
+                            <br />
+                            Correct answers: @CorrectAnswers / @Questions.Count
+                        </div>
+
+                        <a href="/student-dashboard" class="btn btn-primary">
+                            Return to dashboard
+                        </a>
+                    }
+                }
+
+            </div>
+        }
+    }
+
+</div>
+
+@code {
+    [Parameter]
+    public int ActivityId { get; set; }
+
+    private int StudentId;
+    private bool IsLoading = true;
+
+    private LearningActivity? Activity;
+
+    private List<ActivityQuestion> Questions = new();
+
+    private int CurrentQuestionIndex = 0;
+    private ActivityQuestion? CurrentQuestion;
+
+    private string SelectedAnswer = "";
+    private int HintLevel = 0;
+
+    private bool QuestionCompleted = false;
+    private bool IsCorrect = false;
+
+    private int CorrectAnswers = 0;
+    private string SaveError = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState =
+            await AuthenticationStateProvider.GetAuthenticationStateAsync();
+
+        var user = authState.User;
+
+        var studentIdValue =
+            user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (int.TryParse(studentIdValue, out StudentId))
+        {
+            Activity = await Db.LearningActivities
+                .Include(a => a.Questions)
+                .Include(a => a.Classroom)
+                .FirstOrDefaultAsync(a =>
+                    a.Id == ActivityId &&
+                    a.IsPublished &&
+                    a.Classroom != null &&
+                    a.Classroom.StudentClassrooms
+                        .Any(sc => sc.StudentId == StudentId));
+
+            if (Activity != null)
+            {
+                Questions = Activity.Questions
+                    .OrderBy(q => q.Id)
+                    .ToList();
+
+                if (Questions.Count > 0)
+                {
+                    CurrentQuestion = Questions[0];
+                }
+            }
+        }
+
+        IsLoading = false;
+    }
+
+    private void SelectAnswer(string answer)
+    {
+        if (!QuestionCompleted)
+        {
+            SelectedAnswer = answer;
+        }
+    }
+
+    private void ShowNextHint()
+    {
+        if (HintLevel < 2)
+        {
+            HintLevel++;
+        }
+    }
+
+    private async Task SubmitAnswer()
+    {
+        if (CurrentQuestion == null ||
+            Activity == null ||
+            QuestionCompleted ||
+            string.IsNullOrEmpty(SelectedAnswer))
+        {
+            return;
+        }
+
+        IsCorrect = SelectedAnswer.Equals(
+            CurrentQuestion.CorrectOption.Trim(),
+            StringComparison.OrdinalIgnoreCase);
+
+        QuestionCompleted = true;
+
+        if (IsCorrect)
+        {
+            CorrectAnswers++;
+        }
+
+        var selectedText = SelectedAnswer switch
+        {
+            "A" => CurrentQuestion.OptionA,
+            "B" => CurrentQuestion.OptionB,
+            "C" => CurrentQuestion.OptionC,
+            _ => ""
+        };
+
+        var attempt = new ExerciseAttempt
+        {
+            StudentId = StudentId,
+            Topic = Activity.Title,
+            ExerciseTitle = CurrentQuestion.QuestionText,
+            Answer = selectedText,
+            IsCorrect = IsCorrect,
+            UsedHint = HintLevel > 0,
+            AttemptDate = DateTime.UtcNow
+        };
+
+        try
+        {
+            Db.ExerciseAttempts.Add(attempt);
+            await Db.SaveChangesAsync();
+            SaveError = "";
+        }
+        catch
+        {
+            SaveError = "Your answer could not be saved. Please contact your teacher.";
+        }
+    }
+
+    private void NextQuestion()
+    {
+        if (CurrentQuestionIndex < Questions.Count - 1)
+        {
+            CurrentQuestionIndex++;
+
+            CurrentQuestion = Questions[CurrentQuestionIndex];
+
+            SelectedAnswer = "";
+            HintLevel = 0;
+            QuestionCompleted = false;
+            IsCorrect = false;
+            SaveError = "";
+        }
+    }
+}

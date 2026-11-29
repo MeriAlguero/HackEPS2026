@@ -25,13 +25,14 @@
     @if (Student != null)
     {
         <div class="card shadow-sm p-4 mt-4">
-            <h3>Hello, @Student.FirstName!</h3>
 
+            <h3>Hello, @Student.FirstName!</h3>
             <p>Email: @Student.Email</p>
 
             <hr />
 
             <h4>📚 My classrooms</h4>
+
             <div class="mt-4">
                 <h5>➕ Join a classroom</h5>
 
@@ -54,6 +55,8 @@
                 }
             </div>
 
+            <hr />
+
             @if (Student.Classrooms.Count == 0)
             {
                 <p class="text-muted">
@@ -64,19 +67,94 @@
             {
                 @foreach (var enrollment in Student.Classrooms)
                 {
-                    <div class="border rounded p-3 mb-2">
-                        <strong>@enrollment.Classroom.Name</strong>
+                    <div class="card shadow-sm p-3 mb-4">
+
+                        <h5>📚 @enrollment.Classroom.Name</h5>
+
+                        <p class="text-muted">
+                            Activities assigned to this classroom.
+                        </p>
+
+                        @{
+                            var classroomActivities = Activities
+                                .Where(a => a.ClassroomId == enrollment.ClassroomId)
+                                .ToList();
+                        }
+
+                        @if (classroomActivities.Count == 0)
+                        {
+                            <div class="alert alert-light border">
+                                No published activities yet.
+                                Your teacher may add some soon!
+                            </div>
+                        }
+                        else
+                        {
+                            @foreach (var activity in classroomActivities)
+                            {
+                                <div class="border rounded p-3 mb-3">
+
+                                    <h6>📝 @activity.Title</h6>
+
+                                    <p class="text-muted">
+                                        @activity.Description
+                                    </p>
+
+                                    <p class="small">
+                                        Questions: @activity.Questions.Count
+                                    </p>
+
+                                    @if (activity.IsPredefined)
+                                    {
+                                        <span class="badge bg-primary">
+                                            Python exercises
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-info">
+                                            Custom activity
+                                        </span>
+                                    }
+
+                                    <div class="mt-3">
+                                        <a href="@($"/activities/{activity.Id}")"
+                                           class="btn btn-primary">
+                                            Start activity →
+                                        </a>
+                                    </div>
+
+                                </div>
+                            }
+                        }
+
+                        <hr />
+
+                        <a href="/activities/python"
+                           class="btn btn-outline-secondary btn-sm">
+                            Try the original Python practice
+                        </a>
+
                     </div>
                 }
             }
+
         </div>
     }
+    else
+    {
+        <p>Loading your student dashboard...</p>
+    }
+
 </div>
 
 @code {
     private Student? Student;
+
     private string ClassroomCode = "";
     private string Message = "";
+
+    private List<LearningActivity> Activities = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -90,13 +168,34 @@
 
         if (int.TryParse(studentIdValue, out int studentId))
         {
-            Student = await Db.Students
-                .Include(s => s.Classrooms)
-                    .ThenInclude(sc => sc.Classroom)
-                .FirstOrDefaultAsync(s => s.Id == studentId);
+            await LoadStudentData(studentId);
         }
     }
-    
+
+    private async Task LoadStudentData(int studentId)
+    {
+        Student = await Db.Students
+            .Include(s => s.Classrooms)
+                .ThenInclude(sc => sc.Classroom)
+            .FirstOrDefaultAsync(s => s.Id == studentId);
+
+        if (Student == null)
+        {
+            Activities = new();
+            return;
+        }
+
+        Activities = await Db.LearningActivities
+            .Where(a =>
+                a.IsPublished &&
+                a.Classroom != null &&
+                a.Classroom.StudentClassrooms
+                    .Any(sc => sc.StudentId == studentId))
+            .Include(a => a.Questions)
+            .OrderByDescending(a => a.CreatedAt)
+            .ToListAsync();
+    }
+
     private async Task JoinClassroom()
     {
         Message = "";
@@ -113,7 +212,8 @@
             return;
         }
 
-        string normalizedCode = ClassroomCode.Trim().ToUpperInvariant();
+        string normalizedCode =
+            ClassroomCode.Trim().ToUpperInvariant();
 
         var classroom = await Db.Classrooms
             .FirstOrDefaultAsync(c => c.Code == normalizedCode);
@@ -143,14 +243,12 @@
         };
 
         Db.StudentClassrooms.Add(enrollment);
+
         await Db.SaveChangesAsync();
 
         ClassroomCode = "";
 
-        Student = await Db.Students
-            .Include(s => s.Classrooms)
-                .ThenInclude(sc => sc.Classroom)
-            .FirstOrDefaultAsync(s => s.Id == Student.Id);
+        await LoadStudentData(Student.Id);
 
         Message = $"Successfully joined {classroom.Name}!";
     }

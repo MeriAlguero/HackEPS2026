@@ -143,6 +143,16 @@ namespace TeachAI
                 return Results.Redirect("/student-dashboard");
             });
 
+            //Log out
+
+            app.MapPost("/auth/logout", async (HttpContext context) =>
+            {
+                await context.SignOutAsync(
+                    CookieAuthenticationDefaults.AuthenticationScheme);
+
+                return Results.Redirect("/accessControl");
+            });
+
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())

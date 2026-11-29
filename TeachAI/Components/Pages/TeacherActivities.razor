@@ -1,0 +1,512 @@
+﻿@page "/teacher-activities"
+
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.EntityFrameworkCore
+@using System.Security.Claims
+@using TeachAI.Data
+@using TeachAI.Components.Data.Models
+
+@attribute [Authorize(Roles = "Teacher")]
+
+@inject ApplicationDbContext Db
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<PageTitle>TechAI - Manage Activities</PageTitle>
+
+<div class="container mt-5">
+
+    <div class="mb-4">
+        <a href="/teacher-dashboard" class="btn btn-outline-secondary mb-3">
+            ← Back to dashboard
+        </a>
+
+        <h1>📝 Manage Activities</h1>
+        <p class="text-muted">
+            Create activities and assign them to your classrooms.
+        </p>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Message))
+    {
+        <div class="alert alert-info">@Message</div>
+    }
+
+    @if (Classrooms.Count == 0)
+    {
+        <div class="alert alert-warning">
+            You need to create a classroom before creating activities.
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm mb-4">
+            <div class="card-body p-4">
+
+                <h3>➕ Create an activity</h3>
+
+                <div class="mb-3">
+                    <label class="form-label">Classroom</label>
+
+                    <select class="form-select" @bind="SelectedClassroomId">
+                        @foreach (var classroom in Classrooms)
+                        {
+                            <option value="@classroom.Id">
+                                @classroom.Name
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Activity type</label>
+
+                    <select class="form-select" @bind="ActivityMode">
+                        <option value="Predefined">Predefined Python exercises</option>
+                        <option value="Custom">Create my own activity</option>
+                    </select>
+                </div>
+
+                @if (ActivityMode == "Predefined")
+                {
+                    <div class="alert alert-primary">
+                        <h5>🐍 Python Conditionals</h5>
+                        <p class="mb-0">
+                            Six exercises about IF, ELSE and ELIF statements.
+                        </p>
+                    </div>
+
+                    <button class="btn btn-primary"
+                            @onclick="CreatePredefinedActivity">
+                        Assign Python exercises
+                    </button>
+                }
+                else
+                {
+                    <hr />
+
+                    <h5>Custom activity details</h5>
+
+                    <div class="mb-3">
+                        <label class="form-label">Activity title</label>
+                        <input class="form-control"
+                               @bind="CustomTitle"
+                               placeholder="Example: Understanding Python IF" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control"
+                                  @bind="CustomDescription"
+                                  rows="2"
+                                  placeholder="Describe what students will learn"></textarea>
+                    </div>
+
+                    <hr />
+
+                    <h5>Question</h5>
+
+                    <div class="mb-3">
+                        <label class="form-label">Question text</label>
+                        <textarea class="form-control"
+                                  @bind="QuestionText"
+                                  rows="2"
+                                  placeholder="What should the student answer?"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Python code (optional)</label>
+                        <textarea class="form-control"
+                                  @bind="CodeSnippet"
+                                  rows="4"
+                                  placeholder="Example:&#10;age = 18&#10;if age >= 18:&#10;    print('Adult')"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Option A</label>
+                        <input class="form-control" @bind="OptionA" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Option B</label>
+                        <input class="form-control" @bind="OptionB" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Option C</label>
+                        <input class="form-control" @bind="OptionC" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Correct answer</label>
+                        <select class="form-select" @bind="CorrectOption">
+                            <option value="A">Option A</option>
+                            <option value="B">Option B</option>
+                            <option value="C">Option C</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Hint 1</label>
+                        <input class="form-control" @bind="Hint1" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Hint 2</label>
+                        <input class="form-control" @bind="Hint2" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Explanation</label>
+                        <textarea class="form-control"
+                                  @bind="Explanation"
+                                  rows="2"></textarea>
+                    </div>
+
+                    <button class="btn btn-primary"
+                            @onclick="CreateCustomActivity">
+                        Save custom activity
+                    </button>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+
+            <h3>📚 Your activities</h3>
+
+            @if (Activities.Count == 0)
+            {
+                <p class="text-muted">
+                    You haven't created any activities yet.
+                </p>
+            }
+            else
+            {
+                @foreach (var activity in Activities)
+                {
+                    <div class="border rounded p-3 mb-3">
+
+                        <h5>@activity.Title</h5>
+
+                        <p class="text-muted">
+                            @activity.Description
+                        </p>
+
+                        <p class="small">
+                            Classroom:
+                            <strong>@activity.Classroom?.Name</strong>
+                        </p>
+
+                        <p class="small">
+                            Questions: @activity.Questions.Count
+                        </p>
+
+                        @if (activity.IsPredefined)
+                        {
+                            <span class="badge bg-primary">Predefined</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-info">Custom</span>
+                        }
+
+                        @if (activity.IsPublished)
+                        {
+                            <span class="badge bg-success ms-2">Published</span>
+
+                            <button class="btn btn-sm btn-outline-warning ms-2"
+                                    @onclick="() => TogglePublish(activity)">
+                                Unpublish
+                            </button>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary ms-2">Draft</span>
+
+                            <button class="btn btn-sm btn-success ms-2"
+                                    @onclick="() => TogglePublish(activity)">
+                                Publish
+                            </button>
+                        }
+
+                    </div>
+                }
+            }
+
+        </div>
+    </div>
+
+</div>
+
+@code {
+    private int TeacherId;
+    private int SelectedClassroomId;
+
+    private string Message = "";
+    private string ActivityMode = "Predefined";
+
+    private string CustomTitle = "";
+    private string CustomDescription = "";
+    private string QuestionText = "";
+    private string CodeSnippet = "";
+    private string OptionA = "";
+    private string OptionB = "";
+    private string OptionC = "";
+    private string CorrectOption = "A";
+    private string Hint1 = "";
+    private string Hint2 = "";
+    private string Explanation = "";
+
+    private List<Classroom> Classrooms = new();
+    private List<LearningActivity> Activities = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState =
+            await AuthenticationStateProvider.GetAuthenticationStateAsync();
+
+        var user = authState.User;
+
+        var teacherIdValue =
+            user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (int.TryParse(teacherIdValue, out int id))
+        {
+            TeacherId = id;
+
+            Classrooms = await Db.Classrooms
+                .Where(c => c.TeacherId == TeacherId)
+                .OrderBy(c => c.Name)
+                .ToListAsync();
+
+            if (Classrooms.Count > 0)
+            {
+                SelectedClassroomId = Classrooms[0].Id;
+            }
+
+            await LoadActivities();
+        }
+    }
+
+    private async Task LoadActivities()
+    {
+        Activities = await Db.LearningActivities
+            .Where(a => a.Classroom != null &&
+                        a.Classroom.TeacherId == TeacherId)
+            .Include(a => a.Classroom)
+            .Include(a => a.Questions)
+            .OrderByDescending(a => a.CreatedAt)
+            .ToListAsync();
+    }
+
+    private bool IsValidClassroom()
+    {
+        return Classrooms.Any(c => c.Id == SelectedClassroomId);
+    }
+
+    private async Task CreatePredefinedActivity()
+    {
+        Message = "";
+
+        if (!IsValidClassroom())
+        {
+            Message = "Please select a valid classroom.";
+            return;
+        }
+
+        bool alreadyExists = await Db.LearningActivities.AnyAsync(a =>
+            a.ClassroomId == SelectedClassroomId &&
+            a.IsPredefined &&
+            a.Title == "Python Conditionals");
+
+        if (alreadyExists)
+        {
+            Message = "This classroom already has the Python Conditionals activity.";
+            return;
+        }
+
+        var activity = new LearningActivity
+        {
+            Title = "Python Conditionals",
+            Description = "Six exercises about IF, ELSE and ELIF.",
+            ClassroomId = SelectedClassroomId,
+            IsPredefined = true,
+            IsPublished = false
+        };
+
+        activity.Questions = new List<ActivityQuestion>
+        {
+            new()
+            {
+                QuestionText = "If temperature = 30, what will this code print?",
+                CodeSnippet = "temperature = 30\nif temperature > 25:\n    print('Warm')\nelse:\n    print('Cold')",
+                OptionA = "Warm",
+                OptionB = "Cold",
+                OptionC = "Nothing",
+                CorrectOption = "A",
+                Hint1 = "Check whether 30 is greater than 25.",
+                Hint2 = "The condition is true, so the IF block runs.",
+                Explanation = "30 is greater than 25, so the program prints Warm."
+            },
+            new()
+            {
+                QuestionText = "What will this code print?",
+                CodeSnippet = "age = 16\nif age >= 18:\n    print('Adult')\nelse:\n    print('Minor')",
+                OptionA = "Adult",
+                OptionB = "Minor",
+                OptionC = "Nothing",
+                CorrectOption = "B",
+                Hint1 = "Compare 16 with 18.",
+                Hint2 = "The ELSE block runs when the condition is false.",
+                Explanation = "16 is less than 18, so the program prints Minor."
+            },
+            new()
+            {
+                QuestionText = "Which statement correctly describes the bug?",
+                CodeSnippet = "score = 45\nif score > 50:\n    print('Passed')\nelse:\n    print('Failed')",
+                OptionA = "The IF condition is missing.",
+                OptionB = "The ELSE branch should print Failed.",
+                OptionC = "The score cannot contain 45.",
+                CorrectOption = "B",
+                Hint1 = "Look at what happens when the score is 45.",
+                Hint2 = "The ELSE branch handles scores that are not greater than 50.",
+                Explanation = "The code is valid. The ELSE branch correctly prints Failed."
+            },
+            new()
+            {
+                QuestionText = "What will this code print?",
+                CodeSnippet = "number = 7\nif number % 2 == 0:\n    print('Even')\nelse:\n    print('Odd')",
+                OptionA = "Even",
+                OptionB = "Odd",
+                OptionC = "7",
+                CorrectOption = "B",
+                Hint1 = "The % operator gives the remainder.",
+                Hint2 = "7 divided by 2 leaves a remainder of 1.",
+                Explanation = "7 is not divisible by 2 without a remainder, so it prints Odd."
+            },
+            new()
+            {
+                QuestionText = "What will this code print?",
+                CodeSnippet = "temperature = 20\nif temperature > 30:\n    print('Hot')\nelif temperature > 15:\n    print('Warm')\nelse:\n    print('Cold')",
+                OptionA = "Hot",
+                OptionB = "Warm",
+                OptionC = "Cold",
+                CorrectOption = "B",
+                Hint1 = "The first condition checks whether the temperature is above 30.",
+                Hint2 = "20 is above 15, so the ELIF condition is true.",
+                Explanation = "The first condition is false, but the ELIF condition is true. It prints Warm."
+            },
+            new()
+            {
+                QuestionText = "What message will the program print?",
+                CodeSnippet = "score = 75\nif score >= 90:\n    print('Excellent')\nelif score >= 60:\n    print('Good')\nelse:\n    print('Keep practicing')",
+                OptionA = "Excellent",
+                OptionB = "Good",
+                OptionC = "Keep practicing",
+                CorrectOption = "B",
+                Hint1 = "Check the conditions in order.",
+                Hint2 = "75 is below 90 but greater than or equal to 60.",
+                Explanation = "The first condition is false and the second is true, so it prints Good."
+            }
+        };
+
+        Db.LearningActivities.Add(activity);
+        await Db.SaveChangesAsync();
+
+        Message = "The predefined Python activity was created as a draft.";
+        await LoadActivities();
+    }
+
+    private async Task CreateCustomActivity()
+    {
+        Message = "";
+
+        if (!IsValidClassroom())
+        {
+            Message = "Please select a valid classroom.";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(CustomTitle) ||
+            string.IsNullOrWhiteSpace(QuestionText) ||
+            string.IsNullOrWhiteSpace(OptionA) ||
+            string.IsNullOrWhiteSpace(OptionB) ||
+            string.IsNullOrWhiteSpace(OptionC) ||
+            string.IsNullOrWhiteSpace(Explanation))
+        {
+            Message = "Please complete the title, question, three options and explanation.";
+            return;
+        }
+
+        var activity = new LearningActivity
+        {
+            Title = CustomTitle.Trim(),
+            Description = CustomDescription.Trim(),
+            ClassroomId = SelectedClassroomId,
+            IsPredefined = false,
+            IsPublished = false,
+            Questions = new List<ActivityQuestion>
+            {
+                new()
+                {
+                    QuestionText = QuestionText.Trim(),
+                    CodeSnippet = CodeSnippet,
+                    OptionA = OptionA.Trim(),
+                    OptionB = OptionB.Trim(),
+                    OptionC = OptionC.Trim(),
+                    CorrectOption = CorrectOption,
+                    Hint1 = Hint1.Trim(),
+                    Hint2 = Hint2.Trim(),
+                    Explanation = Explanation.Trim()
+                }
+            }
+        };
+
+        Db.LearningActivities.Add(activity);
+        await Db.SaveChangesAsync();
+
+        CustomTitle = "";
+        CustomDescription = "";
+        QuestionText = "";
+        CodeSnippet = "";
+        OptionA = "";
+        OptionB = "";
+        OptionC = "";
+        CorrectOption = "A";
+        Hint1 = "";
+        Hint2 = "";
+        Explanation = "";
+
+        Message = "Your custom activity was saved as a draft.";
+        await LoadActivities();
+    }
+
+    private async Task TogglePublish(LearningActivity activity)
+    {
+        var activityToUpdate = await Db.LearningActivities
+            .Include(a => a.Classroom)
+            .FirstOrDefaultAsync(a =>
+                a.Id == activity.Id &&
+                a.Classroom != null &&
+                a.Classroom.TeacherId == TeacherId);
+
+        if (activityToUpdate == null)
+        {
+            Message = "Activity not found.";
+            return;
+        }
+
+        activityToUpdate.IsPublished = !activityToUpdate.IsPublished;
+
+        await Db.SaveChangesAsync();
+
+        Message = activityToUpdate.IsPublished
+            ? "Activity published successfully!"
+            : "Activity unpublished.";
+
+        await LoadActivities();
+    }
+}

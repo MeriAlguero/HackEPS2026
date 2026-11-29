@@ -71,8 +71,16 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xOb3RGb3VuZC5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
+[D:/TeachAI/HackEPS2026/TeachAI/Components/Pages/StudentActivity.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTdHVkZW50QWN0aXZpdHkucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
 [D:/TeachAI/HackEPS2026/TeachAI/Components/Pages/StudentDashboard.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTdHVkZW50RGFzaGJvYXJkLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/TeachAI/HackEPS2026/TeachAI/Components/Pages/TeacherActivities.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xUZWFjaGVyQWN0aXZpdGllcy5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
 [D:/TeachAI/HackEPS2026/TeachAI/Components/Pages/TeacherDashboard.razor]

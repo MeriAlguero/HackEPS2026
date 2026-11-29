@@ -17,6 +17,58 @@ namespace TeachAI.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
+            modelBuilder.Entity("TeachAI.Components.Data.Models.ActivityQuestion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("CodeSnippet")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CorrectOption")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Explanation")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Hint1")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Hint2")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("LearningActivityId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("OptionA")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("OptionB")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("OptionC")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("QuestionText")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LearningActivityId");
+
+                    b.ToTable("ActivityQuestions");
+                });
+
             modelBuilder.Entity("TeachAI.Components.Data.Models.Classroom", b =>
                 {
                     b.Property<int>("Id")
@@ -79,6 +131,39 @@ namespace TeachAI.Migrations
                     b.HasIndex("StudentId");
 
                     b.ToTable("ExerciseAttempts");
+                });
+
+            modelBuilder.Entity("TeachAI.Components.Data.Models.LearningActivity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ClassroomId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsPredefined")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsPublished")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClassroomId");
+
+                    b.ToTable("LearningActivities");
                 });
 
             modelBuilder.Entity("TeachAI.Components.Data.Models.Student", b =>
@@ -187,6 +272,17 @@ namespace TeachAI.Migrations
                     b.ToTable("Teachers");
                 });
 
+            modelBuilder.Entity("TeachAI.Components.Data.Models.ActivityQuestion", b =>
+                {
+                    b.HasOne("TeachAI.Components.Data.Models.LearningActivity", "LearningActivity")
+                        .WithMany("Questions")
+                        .HasForeignKey("LearningActivityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("LearningActivity");
+                });
+
             modelBuilder.Entity("TeachAI.Components.Data.Models.Classroom", b =>
                 {
                     b.HasOne("TeachAI.Components.Data.Models.Teacher", "Teacher")
@@ -207,6 +303,17 @@ namespace TeachAI.Migrations
                         .IsRequired();
 
                     b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("TeachAI.Components.Data.Models.LearningActivity", b =>
+                {
+                    b.HasOne("TeachAI.Components.Data.Models.Classroom", "Classroom")
+                        .WithMany()
+                        .HasForeignKey("ClassroomId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Classroom");
                 });
 
             modelBuilder.Entity("TeachAI.Components.Data.Models.StudentClassroom", b =>
@@ -242,6 +349,11 @@ namespace TeachAI.Migrations
             modelBuilder.Entity("TeachAI.Components.Data.Models.Classroom", b =>
                 {
                     b.Navigation("StudentClassrooms");
+                });
+
+            modelBuilder.Entity("TeachAI.Components.Data.Models.LearningActivity", b =>
+                {
+                    b.Navigation("Questions");
                 });
 
             modelBuilder.Entity("TeachAI.Components.Data.Models.Student", b =>

@@ -1,127 +1,214 @@
 ﻿@page "/"
 
-<PageTitle>TechAI - THome</PageTitle>
+<PageTitle>TechAI - Learn Programming Smarter</PageTitle>
 
-<div class="container mt-4">
+<div class="container-fluid p-0">
 
-    <h1 class="display-5 fw-bold">TechAI</h1>
-    <p class="text-muted">Team Intelligence Dashboard</p>
+    <!-- HERO -->
+    <section class="text-center py-5 px-3"
+             style="background: linear-gradient(135deg, #172554, #312e81, #4338ca); color: white; border-radius: 16px;">
 
-    @{
-        var improving = Participants.Count(p => p.Status == "Mejorando");
-        var struggling = Participants.Count(p => p.Status == "Necesita ayuda");
-        var stable = Participants.Count(p => p.Status == "Estancada");
-    }
+        <span class="badge bg-light text-primary mb-3">
+            HACKEPS 2026 PROJECT
+        </span>
 
-    <div class="row g-3 mt-3">
+        <h1 class="display-2 fw-bold mt-3">
+            TechAI
+        </h1>
 
-        <div class="col-md-4">
-            <div class="card border-success shadow-sm">
-                <div class="card-body">
-                    <h2 class="text-success">@improving</h2>
-                    <h5>Mejorando</h5>
-                    <p class="text-muted mb-0">Participantes que progresan.</p>
+        <h2 class="h3 mb-4">
+            Learn programming. Understand progress.
+        </h2>
+
+        <p class="lead mx-auto mb-4" style="max-width: 750px;">
+            An intelligent learning platform that helps students
+            understand programming through guided practice while
+            empowering teachers to identify difficulties and track progress.
+        </p>
+
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <a href="/accessControl" class="btn btn-light btn-lg">
+                Get started
+            </a>
+
+            <a href="#how-it-works"
+               class="btn btn-outline-light btn-lg">
+                Discover TechAI
+            </a>
+        </div>
+    </section>
+
+    <!-- THE PROBLEM -->
+    <section class="py-5">
+        <div class="row align-items-center g-4">
+
+            <div class="col-md-6">
+                <h2 class="fw-bold">The problem we want to solve</h2>
+
+                <p class="text-muted">
+                    Learning programming can be difficult, especially
+                    for beginners. Students often struggle to understand
+                    why their answers are incorrect, while teachers
+                    cannot always identify who needs help in a large class.
+                </p>
+
+                <p class="text-muted">
+                    Traditional exercises show results, but they do not
+                    always explain the learning process behind those results.
+                </p>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card shadow-sm border-0 p-4">
+                    <h5>Our challenge</h5>
+                    <div class="mb-3">
+                        <span class="fs-3">👩‍🎓</span>
+                        <strong> Students</strong>
+                        <p class="text-muted mb-0">
+                            Understand concepts instead of simply copying code.
+                        </p>
+                    </div>
+
+                    <hr />
+
+                    <div>
+                        <span class="fs-3">👨‍🏫</span>
+                        <strong> Teachers</strong>
+                        <p class="text-muted mb-0">
+                            Understand who is progressing and who needs support.
+                        </p>
+                    </div>
                 </div>
             </div>
+
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="how-it-works" class="py-5">
+
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">How TechAI works</h2>
+            <p class="text-muted">
+                One platform. Two perspectives. One learning process.
+            </p>
         </div>
 
-        <div class="col-md-4">
-            <div class="card border-danger shadow-sm">
-                <div class="card-body">
-                    <h2 class="text-danger">@struggling</h2>
-                    <h5>Necesitan ayuda</h5>
-                    <p class="text-muted mb-0">Participantes con dificultades.</p>
+        <div class="row g-4">
+
+            <div class="col-md-6">
+                <div class="card shadow-sm border-0 h-100 p-4">
+                    <div class="fs-1 mb-3">🎓</div>
+
+                    <h3>For students</h3>
+
+                    <p class="text-muted">
+                        Learn programming step by step through interactive
+                        exercises and guided challenges.
+                    </p>
+
+                    <ul>
+                        <li>Create a personal account.</li>
+                        <li>Join a classroom using its unique code.</li>
+                        <li>Practice programming concepts.</li>
+                        <li>Predict outputs and identify errors.</li>
+                        <li>Receive hints and immediate feedback.</li>
+                        <li>Track your learning progress.</li>
+                    </ul>
                 </div>
             </div>
-        </div>
 
-        <div class="col-md-4">
-            <div class="card border-warning shadow-sm">
-                <div class="card-body">
-                    <h2 class="text-warning">@stable</h2>
-                    <h5>Estancados</h5>
-                    <p class="text-muted mb-0">Participantes sin progreso reciente.</p>
+            <div class="col-md-6">
+                <div class="card shadow-sm border-0 h-100 p-4">
+                    <div class="fs-1 mb-3">👨‍🏫</div>
+
+                    <h3>For teachers</h3>
+
+                    <p class="text-muted">
+                        Follow the learning process and understand
+                        each student's difficulties.
+                    </p>
+
+                    <ul>
+                        <li>Create and manage classrooms.</li>
+                        <li>Share classroom access codes.</li>
+                        <li>See enrolled students.</li>
+                        <li>Review exercise answers.</li>
+                        <li>Identify common mistakes.</li>
+                        <li>Monitor progress and identify students needing support.</li>
+                    </ul>
                 </div>
             </div>
-        </div>
-
-    </div>
-
-    <h3 class="mt-5 mb-3">Seguimiento del equipo</h3>
-
-    <div class="card shadow-sm">
-        <div class="card-body">
-
-            <table class="table table-hover">
-                <thead>
-                    <tr>
-                        <th>Participante</th>
-                        <th>Área</th>
-                        <th>Estado</th>
-                        <th>Observaciones</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    @foreach (var person in Participants)
-                    {
-                        <tr>
-                            <td>@person.Name</td>
-                            <td>@person.Skill</td>
-                            <td>
-                                @if (person.Status == "Mejorando")
-                                {
-                                    <span class="badge bg-success">Mejorando</span>
-                                }
-                                else if (person.Status == "Estancada")
-                                {
-                                    <span class="badge bg-warning text-dark">Estancada</span>
-                                }
-                                else
-                                {
-                                    <span class="badge bg-danger">Necesita ayuda</span>
-                                }
-                            </td>
-                            <td>@person.Notes</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
 
         </div>
-    </div>
+    </section>
+
+    <!-- DIFFERENTIATOR -->
+    <section class="py-5 px-4 text-center"
+             style="background-color: #f1f5f9; border-radius: 16px;">
+
+        <h2 class="fw-bold">Beyond right or wrong answers</h2>
+
+        <p class="text-muted mx-auto mt-3"
+           style="max-width: 800px;">
+            TechAI focuses on the learning process, not just the final result.
+            By recording answers, mistakes and hint usage, teachers can gain
+            insight into how students learn and where they need support.
+        </p>
+
+        <div class="row g-3 mt-4">
+
+            <div class="col-md-4">
+                <div class="p-3">
+                    <div class="fs-1">📈</div>
+                    <h5>Progress</h5>
+                    <p class="text-muted">
+                        Observe improvement over time.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="p-3">
+                    <div class="fs-1">🔍</div>
+                    <h5>Understanding difficulties</h5>
+                    <p class="text-muted">
+                        Identify repeated mistakes and learning gaps.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="p-3">
+                    <div class="fs-1">🤝</div>
+                    <h5>Personalized support</h5>
+                    <p class="text-muted">
+                        Help teachers decide when and where to intervene.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="text-center py-5">
+        <h2 class="fw-bold">Let's make programming easier to understand.</h2>
+
+        <p class="text-muted mt-3">
+            Start learning or discover your classroom's progress.
+        </p>
+
+        <a href="/accessControl" class="btn btn-primary btn-lg mt-2">
+            Enter TechAI →
+        </a>
+    </section>
+
+    <footer class="text-center text-muted py-4 border-top">
+        <strong>TechAI</strong> · HackEPS 2026
+        <p class="small mb-0">
+            Making programming education more understandable and measurable.
+        </p>
+    </footer>
 
 </div>
-
-@code {
-    public class Participant
-    {
-        public string Name { get; set; } = "";
-        public string Skill { get; set; } = "";
-        public string Status { get; set; } = "";
-        public string Notes { get; set; } = "";
-    }
-
-    private List<Participant> Participants = new()
-    {
-        new() {
-            Name = "Alex",
-            Skill = "Programación",
-            Status = "Mejorando",
-            Notes = "Resuelve problemas cada vez más rápido."
-        },
-        new() {
-            Name = "Maria",
-            Skill = "Comunicación",
-            Status = "Estancada",
-            Notes = "Necesita practicar presentaciones."
-        },
-        new() {
-            Name = "David",
-            Skill = "Resolución de problemas",
-            Status = "Necesita ayuda",
-            Notes = "Tiene dificultades con problemas complejos."
-        }
-    };
-}
-

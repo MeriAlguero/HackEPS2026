@@ -129,12 +129,116 @@
             <div class="card shadow-sm h-100">
                 <div class="card-body p-4">
                     <h3>📊 Student Progress</h3>
+
                     <p class="text-muted">
                         Discover who is improving and who needs help.
                     </p>
-                    <button class="btn btn-primary" disabled>
-                        Coming soon
-                    </button>
+
+                    @if (!Classrooms.Any(c => c.StudentClassrooms.Any()))
+                    {
+                        <p class="text-muted">
+                            Students will appear here when they join your classrooms.
+                        </p>
+                    }
+                    else
+                    {
+                        @foreach (var classroom in Classrooms)
+                        {
+                            <hr />
+                            <h5>📚 @classroom.Name</h5>
+
+                            @foreach (var enrollment in classroom.StudentClassrooms)
+                            {
+                                var student = enrollment.Student;
+                                var attempts = GetStudentAttempts(student.Id);
+
+                                <div class="border rounded p-3 mb-3">
+                                    <h6>
+                                        @student.FirstName @student.LastName
+                                    </h6>
+
+                                    @if (attempts.Count == 0)
+                                    {
+                                        <p class="text-muted mb-0">
+                                            No exercise attempts yet.
+                                        </p>
+                                    }
+                                    else
+                                    {
+                                        <div class="row text-center mb-3">
+                                            <div class="col-4">
+                                                <strong>@attempts.Count</strong>
+                                                <div class="small text-muted">Attempts</div>
+                                            </div>
+
+                                            <div class="col-4">
+                                                <strong>@GetCorrectCount(student.Id)</strong>
+                                                <div class="small text-muted">Correct</div>
+                                            </div>
+
+                                            <div class="col-4">
+                                                <strong>@GetAccuracy(student.Id)%</strong>
+                                                <div class="small text-muted">Accuracy</div>
+                                            </div>
+                                        </div>
+
+                                        <p>
+                                            💡 Hints used: @GetHintCount(student.Id)
+                                        </p>
+
+                                        <p>
+                                            <strong>Progress:</strong>
+
+                                            @if (GetStudentStatus(student.Id) == "Improving")
+                                            {
+                                                <span class="badge bg-success">Improving</span>
+                                            }
+                                            else if (GetStudentStatus(student.Id) == "Needs support")
+                                            {
+                                                <span class="badge bg-danger">Needs support</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-primary">
+                                                    @GetStudentStatus(student.Id)
+                                                </span>
+                                            }
+                                        </p>
+
+                                        <h6>Recent answers</h6>
+
+                                        @foreach (var attempt in attempts.Take(5))
+                                        {
+                                            <div class="border-top py-2">
+                                                <strong>@attempt.ExerciseTitle</strong>
+
+                                                @if (attempt.IsCorrect)
+                                                {
+                                                    <span class="badge bg-success">Correct</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-danger">Incorrect</span>
+                                                }
+
+                                                <div class="small text-muted">
+                                                    Answer: @attempt.Answer
+                                                    · @attempt.AttemptDate.ToLocalTime().ToString("dd/MM HH:mm")
+                                                </div>
+
+                                                @if (attempt.UsedHint)
+                                                {
+                                                    <div class="small text-warning">
+                                                        Used a hint
+                                                    </div>
+                                                }
+                                            </div>
+                                        }
+                                    }
+                                </div>
+                            }
+                        }
+                    }
                 </div>
             </div>
         </div>
@@ -157,12 +261,15 @@
             <div class="card shadow-sm h-100">
                 <div class="card-body p-4">
                     <h3>📝 Activities</h3>
+
                     <p class="text-muted">
-                        Review student activities and their results.
+                        Create activities, assign exercises to classrooms
+                        and manage learning materials.
                     </p>
-                    <button class="btn btn-primary" disabled>
-                        Coming soon
-                    </button>
+
+                    <a href="/teacher-activities" class="btn btn-primary">
+                        Manage activities
+                    </a>
                 </div>
             </div>
         </div>
@@ -176,6 +283,7 @@
     private int TeacherId;
 
     private List<Classroom> Classrooms = new();
+    private List<ExerciseAttempt> ExerciseAttempts = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -201,6 +309,17 @@
             .Include(c => c.StudentClassrooms)
                 .ThenInclude(sc => sc.Student)
             .OrderBy(c => c.Name)
+            .ToListAsync();
+
+        var studentIds = Classrooms
+            .SelectMany(c => c.StudentClassrooms)
+            .Select(sc => sc.StudentId)
+            .Distinct()
+            .ToList();
+
+        ExerciseAttempts = await Db.ExerciseAttempts
+            .Where(a => studentIds.Contains(a.StudentId))
+            .OrderByDescending(a => a.AttemptDate)
             .ToListAsync();
     }
     private async Task CreateClassroom()
@@ -243,5 +362,64 @@
         Message = "Classroom created successfully!";
 
         await LoadClassrooms();
+    }
+
+    private List<ExerciseAttempt> GetStudentAttempts(int studentId)
+    {
+        return ExerciseAttempts
+            .Where(a => a.StudentId == studentId)
+            .OrderByDescending(a => a.AttemptDate)
+            .ToList();
+    }
+
+    private int GetCorrectCount(int studentId)
+    {
+        return GetStudentAttempts(studentId)
+            .Count(a => a.IsCorrect);
+    }
+
+    private int GetHintCount(int studentId)
+    {
+        return GetStudentAttempts(studentId)
+            .Count(a => a.UsedHint);
+    }
+
+    private int GetAccuracy(int studentId)
+    {
+        var attempts = GetStudentAttempts(studentId);
+
+        if (attempts.Count == 0)
+            return 0;
+
+        return (int)Math.Round(
+            attempts.Count(a => a.IsCorrect) * 100.0 / attempts.Count);
+    }
+
+    private string GetStudentStatus(int studentId)
+    {
+        var attempts = GetStudentAttempts(studentId)
+            .OrderBy(a => a.AttemptDate)
+            .ToList();
+
+        if (attempts.Count < 3)
+            return "Getting started";
+
+        var recent = attempts.TakeLast(3).Count(a => a.IsCorrect);
+
+        if (attempts.Count >= 6)
+        {
+            var previous = attempts
+                .Skip(attempts.Count - 6)
+                .Take(3)
+                .Count(a => a.IsCorrect);
+
+            if (recent > previous)
+                return "Improving";
+        }
+
+        if (recent <= 1)
+            return "Needs support";
+
+        return "Making progress";
     }
 }
