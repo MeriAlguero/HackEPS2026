@@ -69,6 +69,32 @@ namespace TeachAI.Migrations
                     b.ToTable("ActivityQuestions");
                 });
 
+            modelBuilder.Entity("TeachAI.Components.Data.Models.ChatMessage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsFromStudent")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudentId");
+
+                    b.ToTable("ChatMessages");
+                });
+
             modelBuilder.Entity("TeachAI.Components.Data.Models.Classroom", b =>
                 {
                     b.Property<int>("Id")
@@ -281,6 +307,17 @@ namespace TeachAI.Migrations
                         .IsRequired();
 
                     b.Navigation("LearningActivity");
+                });
+
+            modelBuilder.Entity("TeachAI.Components.Data.Models.ChatMessage", b =>
+                {
+                    b.HasOne("TeachAI.Components.Data.Models.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Student");
                 });
 
             modelBuilder.Entity("TeachAI.Components.Data.Models.Classroom", b =>

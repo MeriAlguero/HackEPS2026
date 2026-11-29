@@ -1,0 +1,161 @@
+﻿@page "/student-chat"
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Web
+@using TeachAI.Services
+@attribute [Authorize(Roles = "Student")]
+
+@inject AuthenticationStateProvider AuthStateProvider
+@inject ChatService ChatService
+
+<PageTitle>TechAI - AI Tutor</PageTitle>
+
+<div class="container mt-4" style="max-width: 800px">
+    <a href="/student-dashboard" class="btn btn-outline-secondary mb-3">
+        ← Dashboard
+    </a>
+
+    <h2>🤖 TechAI AI Tutor</h2>
+    <p class="text-muted">
+        Ask questions about Python. I'm here to help you learn!
+    </p>
+
+    <div class="card shadow-sm">
+        <div class="card-body" style="height: 400px; overflow-y: auto">
+
+            @foreach (var item in Messages)
+            {
+                <div class="mb-3 text-@(item.FromStudent ? "end" : "start")">
+                    <div class="d-inline-block rounded p-3
+                        @(item.FromStudent ? "bg-primary text-white" : "bg-light text-dark")"
+                         style="max-width: 85%; white-space: pre-wrap">
+
+                        <strong>@(item.FromStudent ? "You" : "TechAI")</strong>
+                        <div>@item.Text</div>
+                    </div>
+                </div>
+            }
+
+            @if (IsLoading)
+            {
+                <p class="text-muted">TechAI is thinking...</p>
+            }
+        </div>
+
+        <div class="card-footer">
+            <div class="input-group">
+                <input class="form-control"
+                       @bind="UserMessage"
+                       @bind:event="oninput"
+                       @onkeydown="HandleKey"
+                       placeholder="Ask me something about Python..."
+                       disabled="@IsLoading" />
+
+                <button class="btn btn-primary"
+                        @onclick="SendMessage"
+                        disabled="@(IsLoading || string.IsNullOrWhiteSpace(UserMessage))">
+                    Send
+                </button>
+            </div>
+
+            @if (!string.IsNullOrEmpty(ErrorMessage))
+            {
+                <p class="text-danger mt-2">@ErrorMessage</p>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private string UserMessage = "";
+    private bool IsLoading = false;
+    private string ErrorMessage = "";
+    private int StudentId;
+
+    private List<ChatItem> Messages = new()
+    {
+        new ChatItem
+        {
+            Text = "Hello! I'm your TechAI tutor. What would you like to learn about Python?",
+            FromStudent = false
+        }
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+
+        var id = authState.User.FindFirst(
+            System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+        if (!int.TryParse(id, out StudentId))
+        {
+            ErrorMessage = "Could not identify your student account.";
+        }
+    }
+
+    private async Task HandleKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+            await SendMessage();
+    }
+
+    private async Task SendMessage()
+    {
+        if (IsLoading || string.IsNullOrWhiteSpace(UserMessage))
+            return;
+
+        if (StudentId <= 0)
+        {
+            ErrorMessage = "Your student account could not be identified.";
+            return;
+        }
+
+        var question = UserMessage.Trim();
+
+        if (question.Length > 2000)
+        {
+            ErrorMessage = "Your message is too long (maximum 2000 characters).";
+            return;
+        }
+
+        UserMessage = "";
+        ErrorMessage = "";
+
+        Messages.Add(new ChatItem
+        {
+            Text = question,
+            FromStudent = true
+        });
+
+        IsLoading = true;
+
+        try
+        {
+            var answer = await ChatService.SendMessageAsync(
+                StudentId,
+                question);
+
+            Messages.Add(new ChatItem
+            {
+                Text = answer,
+                FromStudent = false
+            });
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    private class ChatItem
+    {
+        public string Text { get; set; } = "";
+        public bool FromStudent { get; set; }
+    }
+}
+ss

@@ -59,7 +59,12 @@ namespace TeachAI.Data
             modelBuilder.Entity<ActivityQuestion>()
                 .HasOne(q => q.LearningActivity)
                 .WithMany(a => a.Questions)
-                .HasForeignKey(q => q.LearningActivityId)
+                .HasForeignKey(q => q.LearningActivityId);
+
+            modelBuilder.Entity<ChatMessage>()
+                .HasOne(m => m.Student)
+                .WithMany()
+                .HasForeignKey(m => m.StudentId)
                 .OnDelete(DeleteBehavior.Cascade);
         }
 
@@ -71,5 +76,6 @@ namespace TeachAI.Data
         public DbSet<ExerciseAttempt> ExerciseAttempts { get; set; }
         public DbSet<LearningActivity> LearningActivities { get; set; }
         public DbSet<ActivityQuestion> ActivityQuestions { get; set; }
+        public DbSet<ChatMessage> ChatMessages { get; set; }
     }
 }

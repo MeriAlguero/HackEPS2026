@@ -11,10 +11,11 @@
 using System;
 using System.Reflection;
 
+[assembly: Microsoft.Extensions.Configuration.UserSecrets.UserSecretsIdAttribute("a1846ff5-d1ec-4399-9510-87b6b2b6fd81")]
 [assembly: System.Reflection.AssemblyCompanyAttribute("TeachAI")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3ba7c4430d64c1a91dbe36d682030aaa0e6bcfb5")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+bf5fa92d3a0eaadc57448698c3dbb071778ca9c1")]
 [assembly: System.Reflection.AssemblyProductAttribute("TeachAI")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TeachAI")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
